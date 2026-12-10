@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">DeepSleep</string>
+    <string name="notif_channel_name">夜间睡眠声音监测</string>
+    <string name="notif_channel_desc">用于保持夜间床头呓语与声音监测前台运行</string>
+</resources>

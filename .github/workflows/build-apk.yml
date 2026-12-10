@@ -1,0 +1,40 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Ensure Bundled Vosk Offline Chinese Model
+        run: |
+          if [ ! -f app/src/main/assets/models/vosk-model-small-cn.zip ]; then
+            mkdir -p app/src/main/assets/models
+            curl -fL https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip \
+              -o app/src/main/assets/models/vosk-model-small-cn.zip
+          fi
+
+      - name: Run JVM Unit Tests & Assemble Release APKs
+        run: ./gradlew testDebugUnitTest assembleRelease
+
+      - name: Upload Release APKs Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeepSleep-APKs
+          path: app/build/outputs/apk/release/*.apk

@@ -1,0 +1,4 @@
+-keep class com.sun.jna.** { *; }
+-keep class org.vosk.** { *; }
+-keep class ai.onnxruntime.** { *; }
+-dontwarn java.awt.**
