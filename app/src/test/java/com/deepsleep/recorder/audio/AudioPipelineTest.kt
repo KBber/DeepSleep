@@ -162,4 +162,20 @@ class AudioPipelineTest {
         )
         assertEquals(100, quietScore)
     }
+
+    @Test
+    fun `audioGainProcessor amplifies far-field whispers cleanly and soft-limits loud peaks`() {
+        val processor = AudioGainProcessor()
+        // Quiet bedside whisper (~80 PCM amplitude, -52 dBFS)
+        val whisper = ShortArray(512) { 80 }
+        val boosted = ShortArray(512)
+        processor.applyGain(whisper, boosted, gainDb = 12f) // ~3.98x
+        // 80 * 3.981 ≈ 318
+        assertTrue("Expected boosted whisper >= 300, got ${boosted[0]}", boosted[0] in 305..330)
+
+        // Sudden loud cough / door slam should soft-limit smoothly without wrapping/overflow
+        val loud = ShortArray(512) { 25_000 }
+        processor.applyGain(loud, boosted, gainDb = 24f)
+        assertTrue("Soft-limited peak should stay in valid positive range", boosted[0] in 28_000..32_767)
+    }
 }

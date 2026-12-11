@@ -18,16 +18,26 @@ data class SegmenterConfig(
     val sampleRate: Int = 16_000,
     val frameSamples: Int = 512, // 32ms @ 16kHz
     val preBufferMs: Int = 2500, // 40,000 samples
-    val startThreshold: Float = 0.55f,
-    val hysteresisMargin: Float = 0.18f,
-    val minSpeechFrames: Int = 8, // 8 * 32ms = 256ms debounce
+    val startThreshold: Float = 0.40f,
+    val hysteresisMargin: Float = 0.14f,
+    val minSpeechFrames: Int = 5, // 5 * 32ms = 160ms debounce (catches short sleep mumbles)
     val trailingSilenceFrames: Int = 63, // 63 * 32ms = 2016ms trailing hold
     val maxClipFrames: Int = 1875, // 1875 * 32ms = 60,000ms hard split cap
-    val minRmsGate: Float = 220f, // 16-bit PCM RMS floor gate
+    val minRmsGate: Float = 45f, // Low far-field PCM RMS floor after digital preamp
     val captureLoudSnoreEvents: Boolean = false // Optional loud rhythmic snore / noise capture
 ) {
     val endThreshold: Float
-        get() = max(0.16f, startThreshold - hysteresisMargin)
+        get() = max(0.10f, startThreshold - hysteresisMargin)
+
+    /**
+     * Scales the RMS floor with sensitivity so high-sensitivity bedside mode never blocks soft whispers.
+     */
+    val effectiveMinRmsGate: Float
+        get() = when {
+            startThreshold <= 0.28f -> minOf(minRmsGate, 20f)
+            startThreshold <= 0.42f -> minOf(minRmsGate, 45f)
+            else -> minRmsGate
+        }
 
     val preBufferSamples: Int
         get() = (sampleRate * preBufferMs) / 1000
@@ -102,7 +112,7 @@ class SpeechSegmenter(
 
         updateTimelineBucket(nowMs, dbfs, vadProb, cfg)
 
-        val isVoiceActive = vadProb >= cfg.startThreshold && rms >= cfg.minRmsGate
+        val isVoiceActive = vadProb >= cfg.startThreshold && rms >= cfg.effectiveMinRmsGate
         val isLoudSnoreActive = cfg.captureLoudSnoreEvents && rms >= LOUD_SNORE_RMS_GATE && vadProb >= 0.18f
 
         when (state) {

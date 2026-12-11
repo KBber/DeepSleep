@@ -347,29 +347,12 @@ private fun NightSessionReportCard(
                     )
                 }
 
-                // Quietness Score Badge
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = scoreColor.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, scoreColor.copy(alpha = 0.45f))
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "${session.quietnessScore} 分",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = scoreColor
-                        )
-                        Text(
-                            text = scoreTag,
-                            fontSize = 10.sp,
-                            color = scoreColor
-                        )
-                    }
-                }
+                // Circular Quietness Score Ring Gauge
+                QuietnessScoreRing(
+                    score = session.quietnessScore,
+                    scoreTag = scoreTag,
+                    accent = scoreColor
+                )
 
                 IconButton(onClick = onToggleExpand) {
                     Icon(
@@ -835,6 +818,53 @@ private fun ClipWaveformBarScrubber(
                 cornerRadius = CornerRadius(barW / 2f, barW / 2f)
             )
         }
+    }
+}
+
+@Composable
+private fun QuietnessScoreRing(
+    score: Int,
+    scoreTag: String,
+    accent: Color
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(
+            modifier = Modifier.size(46.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val strokePx = 4.dp.toPx()
+                drawArc(
+                    color = ObsidianElevated,
+                    startAngle = -90f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    style = Stroke(width = strokePx)
+                )
+                drawArc(
+                    color = accent,
+                    startAngle = -90f,
+                    sweepAngle = (score.coerceIn(0, 100) / 100f) * 360f,
+                    useCenter = false,
+                    style = Stroke(width = strokePx)
+                )
+            }
+            Text(
+                text = "$score",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = accent
+            )
+        }
+        Text(
+            text = scoreTag,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            color = accent
+        )
     }
 }
 

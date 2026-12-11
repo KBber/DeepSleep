@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import com.deepsleep.recorder.MainActivity
 import com.deepsleep.recorder.R
 import com.deepsleep.recorder.audio.AudioCaptureManager
+import com.deepsleep.recorder.audio.AudioGainProcessor
 import com.deepsleep.recorder.audio.OfflineAsrCoordinator
 import com.deepsleep.recorder.audio.SegmenterConfig
 import com.deepsleep.recorder.audio.SileroVadEngine
@@ -115,6 +116,11 @@ class SleepMonitorService : Service() {
     private lateinit var asrCoordinator: OfflineAsrCoordinator
 
     private val audioCaptureManager = AudioCaptureManager()
+    private val gainProcessor = AudioGainProcessor()
+    private val boostedFrame = ShortArray(SileroVadEngine.FRAME_SAMPLES)
+    @Volatile
+    private var liveGainDb: Float = AudioGainProcessor.DEFAULT_GAIN_DB
+
     private var vadEngine: SileroVadEngine? = null
     private var speechSegmenter: SpeechSegmenter? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -174,6 +180,7 @@ class SleepMonitorService : Service() {
         serviceScope.launch {
             try {
                 val settings = repository.settingsFlow.value
+                liveGainDb = settings.micGainDb
                 val vad = SileroVadEngine(applicationContext)
                 vadEngine = vad
 
@@ -230,8 +237,9 @@ class SleepMonitorService : Service() {
         vad: SileroVadEngine,
         segmenter: SpeechSegmenter
     ) {
-        val prob = vad.processFrame(pcm512)
-        val telemetry = segmenter.processFrame(pcm512, prob)
+        gainProcessor.applyGain(pcm512, boostedFrame, liveGainDb, SileroVadEngine.FRAME_SAMPLES)
+        val prob = vad.processFrame(boostedFrame)
+        val telemetry = segmenter.processFrame(boostedFrame, prob)
 
         uiThrottleCounter++
         if (uiThrottleCounter >= 3 || (telemetry.state == SpeechSegmenter.State.RECORDING && uiThrottleCounter >= 2)) {
@@ -308,6 +316,7 @@ class SleepMonitorService : Service() {
 
     private fun handleRefreshConfig() {
         val settings = repository.settingsFlow.value
+        liveGainDb = settings.micGainDb
         speechSegmenter?.let { seg ->
             seg.config = seg.config.copy(
                 startThreshold = settings.startThreshold,

@@ -108,6 +108,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         SleepMonitorService.notifyConfigChanged(getApplication())
     }
 
+    fun updateSensitivityLevel(sensitivity01: Float) {
+        val threshold = UserSettings.thresholdFromSensitivity(sensitivity01)
+        repository.updateSettings { it.copy(startThreshold = threshold) }
+        SleepMonitorService.notifyConfigChanged(getApplication())
+    }
+
+    fun updateMicGainDb(gainDb: Float) {
+        repository.updateSettings { it.copy(micGainDb = gainDb) }
+        SleepMonitorService.notifyConfigChanged(getApplication())
+    }
+
+    fun applyAcousticPreset(startThreshold: Float, micGainDb: Float) {
+        repository.updateSettings {
+            it.copy(startThreshold = startThreshold, micGainDb = micGainDb)
+        }
+        SleepMonitorService.notifyConfigChanged(getApplication())
+    }
+
     fun updateAutoTranscribe(enabled: Boolean) {
         repository.updateSettings { it.copy(autoTranscribe = enabled) }
     }

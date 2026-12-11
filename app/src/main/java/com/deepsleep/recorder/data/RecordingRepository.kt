@@ -26,10 +26,24 @@ import java.util.zip.ZipOutputStream
 import kotlin.math.max
 
 data class UserSettings(
-    val startThreshold: Float = 0.55f,
+    val startThreshold: Float = 0.40f,
+    val micGainDb: Float = 12f,
     val autoTranscribe: Boolean = true,
     val captureLoudSnoreEvents: Boolean = false
-)
+) {
+    /**
+     * Intuitive 0f..1f sensitivity level where 1.0 = most sensitive (startThreshold 0.15)
+     * and 0.0 = least sensitive (startThreshold 0.75).
+     */
+    val sensitivityLevel: Float
+        get() = ((0.75f - startThreshold) / 0.60f).coerceIn(0f, 1f)
+
+    companion object {
+        fun thresholdFromSensitivity(sensitivity01: Float): Float {
+            return (0.75f - sensitivity01.coerceIn(0f, 1f) * 0.60f).coerceIn(0.15f, 0.75f)
+        }
+    }
+}
 
 /**
  * Thread-safe repository managing nightly session folders, atomic session.json persistence,
@@ -92,7 +106,8 @@ class RecordingRepository private constructor(private val appContext: Context) {
 
     private fun loadSettings(): UserSettings {
         return UserSettings(
-            startThreshold = prefs.getFloat("start_threshold", 0.55f).coerceIn(0.30f, 0.85f),
+            startThreshold = prefs.getFloat("start_threshold", 0.40f).coerceIn(0.15f, 0.75f),
+            micGainDb = prefs.getFloat("mic_gain_db", 12f).coerceIn(0f, 24f),
             autoTranscribe = prefs.getBoolean("auto_transcribe", true),
             captureLoudSnoreEvents = prefs.getBoolean("capture_snore", false)
         )
@@ -100,10 +115,14 @@ class RecordingRepository private constructor(private val appContext: Context) {
 
     fun updateSettings(transform: (UserSettings) -> UserSettings): UserSettings {
         val updated = transform(_settingsFlow.value).let {
-            it.copy(startThreshold = it.startThreshold.coerceIn(0.30f, 0.85f))
+            it.copy(
+                startThreshold = it.startThreshold.coerceIn(0.15f, 0.75f),
+                micGainDb = it.micGainDb.coerceIn(0f, 24f)
+            )
         }
         prefs.edit()
             .putFloat("start_threshold", updated.startThreshold)
+            .putFloat("mic_gain_db", updated.micGainDb)
             .putBoolean("auto_transcribe", updated.autoTranscribe)
             .putBoolean("capture_snore", updated.captureLoudSnoreEvents)
             .apply()

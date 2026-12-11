@@ -276,7 +276,9 @@ private fun DeepSleepAppContent(
                     onRequestStop = { viewModel.stopMonitoring() },
                     onEnterOledClock = { viewModel.setOledClockMode(true) },
                     onRequestBatteryExemption = onRequestBatteryExemption,
-                    onThresholdChanged = { viewModel.updateStartThreshold(it) },
+                    onSensitivityChanged = { viewModel.updateSensitivityLevel(it) },
+                    onMicGainDbChanged = { viewModel.updateMicGainDb(it) },
+                    onApplyPreset = { thresh, gainDb -> viewModel.applyAcousticPreset(thresh, gainDb) },
                     onAutoTranscribeChanged = { viewModel.updateAutoTranscribe(it) },
                     onCaptureSnoreChanged = { viewModel.updateCaptureLoudSnore(it) },
                     onDismissError = { viewModel.dismissError() }

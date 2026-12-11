@@ -16,6 +16,10 @@ import kotlin.math.max
 /**
  * Low-latency 16kHz Mono PCM16 audio stream capture manager emitting exact 512-sample (32ms) frames
  * aligned with Silero VAD v5 requirements.
+ *
+ * Uses MediaRecorder.AudioSource.MIC first (far-field omnidirectional pickup) rather than
+ * VOICE_RECOGNITION, which on many Android OEM ROMs applies near-field beamforming and aggressive
+ * attenuation that suppresses bedside sleep-talk 50~100cm away.
  */
 class AudioCaptureManager(
     private val sampleRate: Int = 16_000,
@@ -49,7 +53,6 @@ class AudioCaptureManager(
             return
         }
 
-        // Allocate at least 4x minBuffer or ~0.5s buffer to absorb OS scheduler jitter while screen is off
         val bufferSizeInBytes = max(minBufBytes * 4, sampleRate * 2 / 2)
 
         val audioRecord = createBestAudioRecord(bufferSizeInBytes)
@@ -85,9 +88,7 @@ class AudioCaptureManager(
                                 filled = 0
                             }
                         }
-                        read == 0 -> {
-                            // Transient zero read; yield briefly
-                        }
+                        read == 0 -> Unit
                         else -> {
                             Log.e(TAG, "AudioRecord.read returned error code: $read")
                             if (read == AudioRecord.ERROR_DEAD_OBJECT || read == AudioRecord.ERROR_INVALID_OPERATION) {
@@ -120,9 +121,11 @@ class AudioCaptureManager(
 
     @SuppressLint("MissingPermission")
     private fun createBestAudioRecord(bufferSizeInBytes: Int): AudioRecord? {
+        // Prefer MIC for far-field bedside room sensitivity; fallback to CAMCORDER (also far-field) then VOICE_RECOGNITION.
         val sources = intArrayOf(
-            MediaRecorder.AudioSource.VOICE_RECOGNITION,
             MediaRecorder.AudioSource.MIC,
+            MediaRecorder.AudioSource.CAMCORDER,
+            MediaRecorder.AudioSource.VOICE_RECOGNITION,
             MediaRecorder.AudioSource.DEFAULT
         )
         for (source in sources) {
@@ -135,7 +138,7 @@ class AudioCaptureManager(
                     bufferSizeInBytes
                 )
                 if (record.state == AudioRecord.STATE_INITIALIZED) {
-                    Log.i(TAG, "Initialized AudioRecord with source=$source, bufferBytes=$bufferSizeInBytes")
+                    Log.i(TAG, "Initialized AudioRecord with far-field source=$source, bufferBytes=$bufferSizeInBytes")
                     return record
                 }
                 record.release()
