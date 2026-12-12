@@ -1,0 +1,36 @@
+# DeepSleep
+
+> DeepSleep (`com.deepsleep.recorder`) is a 100% offline, open-source, privacy-first Android bedside sleep-talk recorder and sleep acoustics companion. It runs Silero VAD v5 (ONNX Runtime), a +24 dB soft-limiting far-field digital preamp, a 2.5-second circular pre-buffer, and local Vosk offline speech-to-text completely on-device without requesting the Android `INTERNET` permission.
+
+## Key Capabilities
+
+- **Zero-Cloud Privacy**: No `INTERNET` permission, no accounts, no subscriptions, no cloud audio uploads (GDPR/DSGVO-friendly by design).
+- **Far-Field Nightstand Pickup**: Omnidirectional `AudioSource.MIC` paired with a 0 to +24 dB (up to 16x) soft-knee `tanh` digital preamp for clear capture at 50–100 cm bedside distance.
+- **Neural Voice Activity Detection**: Local Silero VAD v5 ONNX inference (16 kHz, 32 ms frames + 64-sample context) with 2.5s pre-roll ring buffer and dual-threshold hysteresis slicing.
+- **Offline Speech-to-Text**: Built-in Vosk local ASR queue that transcribes captured clips on-device and automatically releases native RAM when idle.
+- **Sleep Acoustic Reports**: Nightly 0–100 quietness score ring gauge, 5-minute acoustic energy timeline, tap-to-seek waveform player, single WAV share, and full-night ZIP export.
+- **Pure-Black OLED Bedside UX**: `#000000` Nocturnal Minimalism Compose UI, 2%-brightness burn-in-safe Lissajous bedside clock, and Android 14/15 microphone foreground keep-alive.
+
+## Releases & Downloads
+
+- [Latest Release & Android APK (v1.1.0)](https://github.com/KBber/DeepSleep/releases/latest): Pre-built signed `DeepSleep-v1.1.0-arm64-v8a.apk` with bundled Silero VAD v5 and offline ASR models.
+- [GitHub Repository](https://github.com/KBber/DeepSleep): Full Kotlin + Jetpack Compose source code, unit tests, and CI build workflow.
+
+## Documentation (Multilingual)
+
+- [English README](https://github.com/KBber/DeepSleep/blob/main/README.md): Primary documentation, privacy comparison, Mermaid audio pipeline, and build instructions.
+- [简体中文 README](https://github.com/KBber/DeepSleep/blob/main/docs/README_zh-CN.md): Simplified Chinese documentation.
+- [Русский README](https://github.com/KBber/DeepSleep/blob/main/docs/README_ru.md): Russian documentation.
+- [Deutsch README](https://github.com/KBber/DeepSleep/blob/main/docs/README_de.md): German documentation.
+- [Français README](https://github.com/KBber/DeepSleep/blob/main/docs/README_fr.md): French documentation.
+- [Español README](https://github.com/KBber/DeepSleep/blob/main/docs/README_es.md): Spanish documentation.
+- [日本語 README](https://github.com/KBber/DeepSleep/blob/main/docs/README_ja.md): Japanese documentation.
+
+## Developer & Agent Entry Points
+
+- [AGENTS.md](https://github.com/KBber/DeepSleep/blob/main/AGENTS.md): Coding agent instructions, exact Gradle build/test commands, and architecture invariants.
+- [AudioCaptureManager.kt](https://github.com/KBber/DeepSleep/blob/main/app/src/main/java/com/deepsleep/recorder/audio/AudioCaptureManager.kt): 16 kHz Mono PCM16 far-field microphone capture.
+- [AudioGainProcessor.kt](https://github.com/KBber/DeepSleep/blob/main/app/src/main/java/com/deepsleep/recorder/audio/AudioGainProcessor.kt): Zero-allocation +24 dB soft-clipping digital preamp.
+- [SileroVadEngine.kt](https://github.com/KBber/DeepSleep/blob/main/app/src/main/java/com/deepsleep/recorder/audio/SileroVadEngine.kt): Silero VAD v5 ONNX Runtime inference engine.
+- [SpeechSegmenter.kt](https://github.com/KBber/DeepSleep/blob/main/app/src/main/java/com/deepsleep/recorder/audio/SpeechSegmenter.kt): 2.5s pre-buffer and hysteresis speech segmentation state machine.
+- [SleepMonitorService.kt](https://github.com/KBber/DeepSleep/blob/main/app/src/main/java/com/deepsleep/recorder/service/SleepMonitorService.kt): Android 14/15 foreground microphone service and WakeLock lifecycle.
