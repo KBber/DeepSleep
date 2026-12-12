@@ -19,3 +19,8 @@ captures/
 .idea/
 .DS_Store
 *.log
+
+# Remotion promo video build outputs
+promo-video/node_modules/
+promo-video/out/
+promo-video/public/ambient.wav

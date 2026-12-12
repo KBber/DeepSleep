@@ -12,6 +12,7 @@ Instructions for AI coding agents working on **DeepSleep** (`com.deepsleep.recor
 - **Tests**: `app/src/test/java/com/deepsleep/recorder/audio/AudioPipelineTest.kt`
 - **Bundled models**: `app/src/main/assets/models/silero_vad.onnx` (committed) and `vosk-model-small-cn.zip` (fetched in CI; kept out of git history).
 - **Docs**: `README.md` (English) and `docs/README_*.md` (zh-CN, ru, de, fr, es, ja).
+- **Promo Video**: `promo-video/` (Remotion + TypeScript 1080p nocturnal promotional video project).
 
 ## Build & Test Commands
 

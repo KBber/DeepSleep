@@ -14,6 +14,7 @@
 ## Releases & Downloads
 
 - [Latest Release & Android APK (v1.1.0)](https://github.com/KBber/DeepSleep/releases/latest): Pre-built signed `DeepSleep-v1.1.0-arm64-v8a.apk` with bundled Silero VAD v5 and offline ASR models.
+- [Official 1080p Promotional Video (MP4)](https://github.com/KBber/DeepSleep/releases/download/v1.1.0/DeepSleep-Promo-1080p.mp4): 32-second minimalist nocturnal promotional film built with Remotion.
 - [GitHub Repository](https://github.com/KBber/DeepSleep): Full Kotlin + Jetpack Compose source code, unit tests, and CI build workflow.
 
 ## Documentation (Multilingual)
