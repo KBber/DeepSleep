@@ -1,3 +1,10 @@
+
+**离线睡眠录音 · Android sleep recorder**
+
+Windows 在仓库根目录运行 [`tools/start.cmd`](tools/start.cmd)，用 Windows Gradle Wrapper 测试并构建调试包。
+
+从 [`gradlew.bat`](gradlew.bat) 开始。执行调试单元测试与构建，真机验证录音权限和本地存储。 [协作与版本规范](AGENTS.md)
+
 <div align="center">
 
 <img src="docs/assets/banner.jpg" alt="DeepSleep — Intelligent Offline Sleep Acoustics for Android" width="100%" />
