@@ -24,6 +24,32 @@
 
 **English** · [简体中文](docs/README_zh-CN.md) · [Русский](docs/README_ru.md) · [Deutsch](docs/README_de.md) · [Français](docs/README_fr.md) · [Español](docs/README_es.md) · [日本語](docs/README_ja.md)
 
+</div>
+
+---
+
+## 📱 iOS Demo
+
+This walkthrough was recorded on the iOS Simulator. Simulated bedside speech was played into the microphone: DeepSleep started overnight monitoring, sliced three dream-talk clips, opened the acoustic report, and played the first clip back.
+
+<p align="center">
+  <a href="docs/assets/ios-demo.mp4">
+    <img src="docs/assets/ios-demo-poster.jpg" alt="DeepSleep iOS demo: simulated speech captured during overnight monitoring" width="280" />
+  </a>
+</p>
+
+<p align="center">
+  <video src="docs/assets/ios-demo.mp4" controls poster="docs/assets/ios-demo-poster.jpg" width="280"></video>
+</p>
+
+<p align="center">
+  <a href="docs/assets/ios-demo.mp4"><strong>Watch the iOS demo video</strong></a>
+</p>
+
+The demo shows the monitor screen with the start and stop controls pinned above the tab bar, the far-field preset, live VAD slicing, the nightly report, clip playback, and the OLED clock. On-device transcription runs when the device has an offline speech model installed.
+
+<div align="center">
+
 <br />
 
 [📥 **Download Latest APK (v1.1.0)**](https://github.com/KBber/DeepSleep/releases/latest) &nbsp;•&nbsp; [✨ Features](#-key-features) &nbsp;•&nbsp; [🧠 Architecture](#-on-device-audio-pipeline) &nbsp;•&nbsp; [🛠️ Build Guide](#%EF%B8%8F-build-from-source)

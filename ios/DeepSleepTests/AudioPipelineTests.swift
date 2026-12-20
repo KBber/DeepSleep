@@ -114,6 +114,10 @@ final class AudioPipelineTests: XCTestCase {
     func testOfflineAsrTextCleanerAndQuietnessScore() {
         XCTAssertEqual(OfflineAsrEngine.cleanTranscriptText("  今 天   晚 上 不 要 关 灯 "), "今天晚上不要关灯")
         XCTAssertEqual(OfflineAsrEngine.cleanTranscriptText("打 开 AI 模 式 hello   world 测 试"), "打开 AI 模式 hello world 测试")
+        if let recognizer = OfflineAsrEngine.bestOnDeviceRecognizer() {
+            XCTAssertTrue(recognizer.isAvailable)
+            XCTAssertTrue(recognizer.supportsOnDeviceRecognition)
+        }
         XCTAssertEqual(
             SleepSession.computeQuietnessScore(monitoredMinutes: 480, avgAmbientDbfs: -56, clips: []),
             100

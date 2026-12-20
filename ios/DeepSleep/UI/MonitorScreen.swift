@@ -2,120 +2,79 @@ import SwiftUI
 
 struct MonitorScreen: View {
     @EnvironmentObject private var viewModel: MainViewModel
-    @State private var expandedKeepAlive = false
+    @State private var showKeepAliveHelp = false
 
     var body: some View {
         let monitor = viewModel.monitorState
         let settings = viewModel.settings
 
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    header
-                    if let error = monitor.lastError {
-                        errorBanner(error)
+        NavigationStack {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                ScrollView {
+                    VStack(spacing: 12) {
+                        if let error = monitor.lastError {
+                            errorBanner(error)
+                        }
+                        liveCard(monitor: monitor, settings: settings, now: context.date)
+                        if viewModel.pendingAsrCount > 0 {
+                            asrBanner
+                        }
+                        keepAliveRow
+                        settingsGroup(settings: settings)
                     }
-                    keepAliveBanner
-                    heroCard(monitor: monitor, settings: settings, now: context.date)
-                    tuningCard(settings: settings)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 4)
+                    .padding(.bottom, 12)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 14)
+                .scrollIndicators(.hidden)
             }
-        }
-        .background(DSTheme.pureBlack.ignoresSafeArea())
-    }
-
-    private var header: some View {
-        HStack {
-            HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(LinearGradient(colors: [DSTheme.deepIndigo.opacity(0.35), DSTheme.skyCyan.opacity(0.18)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(DSTheme.moonlightIndigo.opacity(0.35), lineWidth: 1))
-                    .frame(width: 36, height: 36)
-                    .overlay(Image(systemName: "moon.stars").foregroundStyle(DSTheme.moonlightIndigo))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("DeepSleep").font(.system(size: 20, weight: .semibold)).foregroundStyle(DSTheme.textPrimary)
-                    Text("端侧 VAD · 离线声学守护").font(.system(size: 11)).foregroundStyle(DSTheme.textMuted)
+            .background(DSTheme.pureBlack.ignoresSafeArea())
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                primaryAction(isMonitoring: monitor.isMonitoring)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+                    .padding(.bottom, 8)
+                    .background(DSTheme.pureBlack.opacity(0.96))
+            }
+            .navigationTitle("床头监测")
+            .navigationBarTitleDisplayMode(.large)
+            .toolbarBackground(DSTheme.pureBlack, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Image(systemName: "checkmark.shield.fill")
+                        .foregroundStyle(DSTheme.auroraTeal)
+                        .accessibilityLabel("全离线")
                 }
-            }
-            Spacer()
-            HStack(spacing: 8) {
-                Label("全离线", systemImage: "checkmark.shield")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(DSTheme.auroraTeal)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .background(DSTheme.obsidianCard)
-                    .overlay(Capsule().stroke(DSTheme.obsidianBorder, lineWidth: 1))
-                    .clipShape(Capsule())
-                Button {
-                    viewModel.setOledClockMode(true)
-                } label: {
-                    Label("时钟", systemImage: "bed.double")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(DSTheme.textPrimary)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(DSTheme.obsidianElevated)
-                        .overlay(Capsule().stroke(DSTheme.hairlineGlow, lineWidth: 1))
-                        .clipShape(Capsule())
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        viewModel.setOledClockMode(true)
+                    } label: {
+                        Image(systemName: "moon.zzz.fill")
+                    }
+                    .accessibilityLabel("时钟")
                 }
             }
-        }
-    }
-
-    private func errorBanner(_ error: String) -> some View {
-        HStack {
-            Text(error).font(.system(size: 12)).foregroundStyle(Color(red: 254 / 255, green: 205 / 255, blue: 211 / 255))
-            Spacer()
-            Button("关闭") { viewModel.dismissError() }
-                .font(.system(size: 12))
-                .foregroundStyle(DSTheme.recordingCoral)
-        }
-        .padding(12)
-        .background(Color(red: 40 / 255, green: 10 / 255, blue: 19 / 255))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(DSTheme.recordingCoral.opacity(0.5), lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-    }
-
-    private var keepAliveBanner: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Circle().fill(DSTheme.quietEmerald).frame(width: 7, height: 7)
-                Text("后台音频保活 · 锁屏后继续监测")
-                    .font(.system(size: 12))
-                    .foregroundStyle(DSTheme.textSecondary)
-                Spacer()
-                Button(expandedKeepAlive ? "收起" : "锁屏提示") { expandedKeepAlive.toggle() }
-                    .font(.system(size: 11))
-                    .foregroundStyle(DSTheme.moonlightIndigo)
+            .sheet(isPresented: $showKeepAliveHelp) {
+                keepAliveSheet
             }
-            if expandedKeepAlive {
-                Text("请插上充电器，并保持 DeepSleep 在后台运行。从多任务界面划掉应用会停止麦克风。低电量模式可能缩短整夜监测。")
-                    .font(.system(size: 11))
-                    .foregroundStyle(DSTheme.textMuted)
-            }
+            .sensoryFeedback(.impact(flexibility: .soft), trigger: monitor.isMonitoring)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(DSTheme.obsidianCard)
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(DSTheme.obsidianBorder, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
-    private func heroCard(monitor: LiveMonitorState, settings: UserSettings, now: Date) -> some View {
-        VStack(spacing: 16) {
+    private func liveCard(monitor: LiveMonitorState, settings: UserSettings, now: Date) -> some View {
+            VStack(spacing: 6) {
             statusPill(monitor: monitor, gain: settings.micGainDb)
-            VStack(spacing: 4) {
-                Text(elapsedText(monitor, now: now))
-                    .font(.system(size: 42, weight: .light))
-                    .tracking(2)
-                    .foregroundStyle(monitor.isMonitoring ? DSTheme.textPrimary : DSTheme.textMuted)
-                Text(monitor.isMonitoring ? "正在实时分析 16kHz 远场音频流 · 2.5s 预缓冲待命" : "准备就绪 · 放于床头 50~100cm 即可清晰拾音")
-                    .font(.system(size: 11))
-                    .foregroundStyle(DSTheme.textMuted)
-            }
+
+            Text(elapsedText(monitor, now: now))
+                .font(.system(size: 36, weight: .light, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(monitor.isMonitoring ? DSTheme.textPrimary : DSTheme.textMuted)
+
+            Text(monitor.isMonitoring ? "正在分析 16 kHz 远场音频，2.5 秒预缓冲已待命" : "将手机放在床头 50–100 cm 处即可开始")
+                .font(.footnote)
+                .foregroundStyle(DSTheme.textMuted)
+                .multilineTextAlignment(.center)
+
             LiveVadWaveformView(
                 waveHistory: monitor.liveWaveHistory,
                 vadProb: monitor.currentVadProb,
@@ -123,185 +82,272 @@ struct MonitorScreen: View {
                 segmenterState: monitor.segmenterState,
                 isMonitoring: monitor.isMonitoring
             )
-            .frame(height: 112)
+            .frame(height: 56)
 
-            HStack {
-                telemetry("人声概率", monitor.isMonitoring ? "\(Int((monitor.currentVadProb * 100).rounded()))%" : "--", monitor.currentVadProb >= settings.startThreshold ? DSTheme.warmAmber : DSTheme.moonlightIndigo)
-                telemetry("增益声压", monitor.isMonitoring ? "\(Int(monitor.currentDbfs.rounded())) dB" : "--", DSTheme.textPrimary)
-                telemetry("已捕获", "\(monitor.capturedClipsCount) 段", DSTheme.auroraTeal)
-                telemetry("疑似梦话", "\(monitor.dreamTalkClipsCount) 段", DSTheme.skyCyan)
-            }
-            .padding(.vertical, 11)
-            .background(DSTheme.obsidianElevated.opacity(0.72))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(DSTheme.obsidianBorder, lineWidth: 1))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-
-            if viewModel.pendingAsrCount > 0 {
-                Text("本地离线引擎正在转写 \(viewModel.pendingAsrCount) 段语音…")
-                    .font(.system(size: 12))
-                    .foregroundStyle(DSTheme.skyCyan)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(10)
-                    .background(DSTheme.skyCyan.opacity(0.10))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-            }
-
-            if monitor.isMonitoring {
-                Button(action: viewModel.stopMonitoring) {
-                    Label("结束监测并生成睡眠报告", systemImage: "stop.fill")
-                        .font(.system(size: 15, weight: .semibold))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .foregroundStyle(Color(red: 253 / 255, green: 164 / 255, blue: 175 / 255))
-                        .background(Color(red: 58 / 255, green: 18 / 255, blue: 30 / 255))
-                        .overlay(RoundedRectangle(cornerRadius: 18).stroke(DSTheme.recordingCoral.opacity(0.4), lineWidth: 1))
-                        .clipShape(RoundedRectangle(cornerRadius: 18))
-                }
-            } else {
-                Button(action: viewModel.startMonitoring) {
-                    Label("开始整晚睡眠监测", systemImage: "waveform")
-                        .font(.system(size: 16, weight: .semibold))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .foregroundStyle(.white)
-                        .background(DSTheme.deepIndigo)
-                        .clipShape(RoundedRectangle(cornerRadius: 18))
-                }
+            HStack(spacing: 10) {
+                telemetry("人声", monitor.isMonitoring ? "\(Int((monitor.currentVadProb * 100).rounded()))%" : "—", monitor.currentVadProb >= settings.startThreshold ? DSTheme.warmAmber : DSTheme.moonlightIndigo)
+                telemetry("声压", monitor.isMonitoring ? "\(Int(monitor.currentDbfs.rounded())) dB" : "—", DSTheme.textPrimary)
+                telemetry("片段", "\(monitor.capturedClipsCount)", DSTheme.auroraTeal)
+                telemetry("梦话", "\(monitor.dreamTalkClipsCount)", DSTheme.skyCyan)
             }
         }
-        .padding(20)
-        .background(DSTheme.obsidianCard)
-        .overlay(RoundedRectangle(cornerRadius: 28).stroke(heroBorder(monitor), lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 28))
-    }
-
-    private func tuningCard(settings: UserSettings) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Label("远场拾音与触发灵敏度", systemImage: "slider.horizontal.3")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(DSTheme.textPrimary)
-                Spacer()
-                Text("实时生效").font(.system(size: 11)).foregroundStyle(DSTheme.auroraTeal)
-            }
-
-            HStack(spacing: 8) {
-                preset("枕边近场", "+6dB · 标准", selected: abs(settings.micGainDb - 6) <= 2 && abs(settings.startThreshold - 0.48) <= 0.05) {
-                    viewModel.applyAcousticPreset(startThreshold: 0.48, micGainDb: 6)
-                }
-                preset("床头远场", "+14dB · 推荐", selected: abs(settings.micGainDb - 14) <= 2.5 && abs(settings.startThreshold - 0.35) <= 0.06) {
-                    viewModel.applyAcousticPreset(startThreshold: 0.35, micGainDb: 14)
-                }
-                preset("极致远场", "+20dB · 超敏", selected: settings.micGainDb >= 18 && settings.startThreshold <= 0.26) {
-                    viewModel.applyAcousticPreset(startThreshold: 0.22, micGainDb: 20)
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text("麦克风远场增益").foregroundStyle(DSTheme.textPrimary)
-                    Spacer()
-                    Text(String(format: "+%.0f dB (%.1f×)", settings.micGainDb, AudioGainProcessor.dbToLinear(settings.micGainDb)))
-                        .foregroundStyle(DSTheme.skyCyan)
-                        .fontWeight(.semibold)
-                }
-                .font(.system(size: 14))
-                Text("带软限幅防爆音，手机放床头柜 1 米处也能清晰拾取轻声呢喃")
-                    .font(.system(size: 11))
-                    .foregroundStyle(DSTheme.textMuted)
-                Slider(value: Binding(
-                    get: { Double(settings.micGainDb) },
-                    set: { viewModel.updateMicGainDb(Float($0)) }
-                ), in: 0...24)
-                .tint(DSTheme.skyCyan)
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text("梦话触发灵敏度（越往右越灵敏）").foregroundStyle(DSTheme.textPrimary)
-                    Spacer()
-                    Text("\(Int((settings.sensitivityLevel * 100).rounded()))% (阈值 \(String(format: "%.2f", settings.startThreshold)))")
-                        .foregroundStyle(DSTheme.moonlightIndigo)
-                        .fontWeight(.semibold)
-                }
-                .font(.system(size: 13))
-                Slider(value: Binding(
-                    get: { Double(settings.sensitivityLevel) },
-                    set: { viewModel.updateSensitivityLevel(Float($0)) }
-                ), in: 0...1)
-                .tint(DSTheme.moonlightIndigo)
-            }
-
-            toggleRow("自动端侧离线转写梦话", "使用设备端语音识别，切片保存后自动转为文字", settings.autoTranscribe, viewModel.updateAutoTranscribe)
-            toggleRow("同时记录明显鼾声与夜间响动", "默认专注人声呓语；开启后也记录高分贝呼噜声", settings.captureLoudSnoreEvents, viewModel.updateCaptureLoudSnore)
-        }
-        .padding(18)
-        .background(DSTheme.obsidianCard)
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(DSTheme.obsidianBorder, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 24))
-    }
-
-    private func preset(_ title: String, _ subtitle: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 2) {
-                Text(title).font(.system(size: 12, weight: selected ? .semibold : .medium))
-                Text(subtitle).font(.system(size: 10)).foregroundStyle(selected ? DSTheme.moonlightIndigo : DSTheme.textMuted)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 9)
-            .foregroundStyle(selected ? DSTheme.textPrimary : DSTheme.textSecondary)
-            .background(selected ? DSTheme.moonlightIndigo.opacity(0.16) : DSTheme.obsidianElevated.opacity(0.65))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(selected ? DSTheme.moonlightIndigo.opacity(0.75) : DSTheme.obsidianBorder, lineWidth: 1))
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-        }
-    }
-
-    private func toggleRow(_ title: String, _ subtitle: String, _ checked: Bool, _ onChange: @escaping (Bool) -> Void) -> some View {
-        Toggle(isOn: Binding(get: { checked }, set: onChange)) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 14, weight: .medium)).foregroundStyle(DSTheme.textPrimary)
-                Text(subtitle).font(.system(size: 11)).foregroundStyle(DSTheme.textMuted)
-            }
-        }
-        .tint(DSTheme.deepIndigo)
         .padding(12)
-        .background(DSTheme.obsidianElevated.opacity(0.55))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .background(DSTheme.obsidianCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func primaryAction(isMonitoring: Bool) -> some View {
+        if isMonitoring {
+            Button(action: viewModel.stopMonitoring) {
+                Label("结束监测并生成睡眠报告", systemImage: "stop.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+            .tint(Color(red: 0.72, green: 0.18, blue: 0.28))
+            .accessibilityLabel("结束监测并生成睡眠报告")
+        } else {
+            Button(action: viewModel.startMonitoring) {
+                Label("开始整晚睡眠监测", systemImage: "waveform")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+            .tint(DSTheme.deepIndigo)
+            .accessibilityLabel("开始整晚睡眠监测")
+        }
+    }
+
+    private var asrBanner: some View {
+        Label("正在用设备端语音识别转写 \(viewModel.pendingAsrCount) 段录音", systemImage: "text.bubble")
+            .font(.footnote)
+            .foregroundStyle(DSTheme.skyCyan)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(DSTheme.skyCyan.opacity(0.12), in: RoundedRectangle(cornerRadius: DSTheme.controlRadius, style: .continuous))
+    }
+
+    private var keepAliveRow: some View {
+        Button {
+            showKeepAliveHelp = true
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "lock.iphone")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(DSTheme.quietEmerald)
+                    .frame(width: 32, height: 32)
+                    .background(DSTheme.quietEmerald.opacity(0.14), in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("锁屏后继续监测")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(DSTheme.textPrimary)
+                    Text("后台音频保活 · 点此查看整夜使用提示")
+                        .font(.caption)
+                        .foregroundStyle(DSTheme.textMuted)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DSTheme.textMuted)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(DSTheme.obsidianCard, in: RoundedRectangle(cornerRadius: DSTheme.cardRadius, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("锁屏提示")
+    }
+
+    private var keepAliveSheet: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 16) {
+                Label("整夜监测需要保持应用运行", systemImage: "moon.stars.fill")
+                    .font(.headline)
+                    .foregroundStyle(DSTheme.textPrimary)
+                Text("请插上充电器，并让 DeepSleep 留在后台。从多任务界面划掉应用会停止麦克风。低电量模式可能缩短整夜监测。")
+                    .font(.body)
+                    .foregroundStyle(DSTheme.textSecondary)
+                Spacer()
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(DSTheme.pureBlack)
+            .navigationTitle("锁屏提示")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { showKeepAliveHelp = false }
+                }
+            }
+        }
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func settingsGroup(settings: UserSettings) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("拾音与灵敏度")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(DSTheme.textMuted)
+                .padding(.horizontal, 4)
+
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("距离预设")
+                        .font(.subheadline)
+                        .foregroundStyle(DSTheme.textSecondary)
+                    presetPicker(settings: settings)
+                }
+                .padding(16)
+
+                Divider().overlay(DSTheme.separator)
+
+                sliderRow(
+                    title: "麦克风增益",
+                    valueText: String(format: "+%.0f dB", settings.micGainDb),
+                    footnote: "软限幅可避免爆音，床头 1 米也能听清轻声呢喃"
+                ) {
+                    Slider(value: Binding(
+                        get: { Double(settings.micGainDb) },
+                        set: { viewModel.updateMicGainDb(Float($0)) }
+                    ), in: 0...24)
+                    .tint(DSTheme.skyCyan)
+                }
+
+                Divider().overlay(DSTheme.separator)
+
+                sliderRow(
+                    title: "梦话灵敏度",
+                    valueText: "\(Int((settings.sensitivityLevel * 100).rounded()))%",
+                    footnote: "越往右越容易触发切片，阈值 \(String(format: "%.2f", settings.startThreshold))"
+                ) {
+                    Slider(value: Binding(
+                        get: { Double(settings.sensitivityLevel) },
+                        set: { viewModel.updateSensitivityLevel(Float($0)) }
+                    ), in: 0...1)
+                    .tint(DSTheme.moonlightIndigo)
+                }
+
+                Divider().overlay(DSTheme.separator)
+
+                Toggle(isOn: Binding(get: { settings.autoTranscribe }, set: viewModel.updateAutoTranscribe)) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("自动转写梦话")
+                        Text("切片保存后使用设备端语音识别")
+                            .font(.caption)
+                            .foregroundStyle(DSTheme.textMuted)
+                    }
+                }
+                .tint(DSTheme.deepIndigo)
+                .padding(16)
+
+                Divider().overlay(DSTheme.separator)
+
+                Toggle(isOn: Binding(get: { settings.captureLoudSnoreEvents }, set: viewModel.updateCaptureLoudSnore)) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("记录鼾声与响动")
+                        Text("关闭时专注人声呓语")
+                            .font(.caption)
+                            .foregroundStyle(DSTheme.textMuted)
+                    }
+                }
+                .tint(DSTheme.deepIndigo)
+                .padding(16)
+            }
+            .background(DSTheme.obsidianCard, in: RoundedRectangle(cornerRadius: DSTheme.cardRadius, style: .continuous))
+        }
+    }
+
+    private func presetPicker(settings: UserSettings) -> some View {
+        Picker("距离预设", selection: Binding(
+            get: { matchedPreset(settings) },
+            set: { preset in
+                guard let preset else { return }
+                viewModel.applyAcousticPreset(startThreshold: preset.startThreshold, micGainDb: preset.micGainDb)
+            }
+        )) {
+            ForEach(DistancePreset.allCases) { preset in
+                Text(preset.title).tag(Optional(preset))
+            }
+        }
+        .pickerStyle(.segmented)
+        .accessibilityLabel("距离预设")
+    }
+
+    private func matchedPreset(_ settings: UserSettings) -> DistancePreset? {
+        DistancePreset.allCases.first { preset in
+            abs(settings.micGainDb - preset.micGainDb) <= 0.6
+                && abs(settings.startThreshold - preset.startThreshold) <= 0.02
+        }
+    }
+
+    private func sliderRow<Content: View>(title: String, valueText: String, footnote: String, @ViewBuilder slider: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(title).font(.body).foregroundStyle(DSTheme.textPrimary)
+                Spacer()
+                Text(valueText).font(.subheadline.weight(.semibold)).foregroundStyle(DSTheme.skyCyan)
+            }
+            slider()
+            Text(footnote).font(.caption).foregroundStyle(DSTheme.textMuted)
+        }
+        .padding(16)
+    }
+
+    private func errorBanner(_ error: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(DSTheme.recordingCoral)
+            Text(error)
+                .font(.footnote)
+                .foregroundStyle(DSTheme.textPrimary)
+            Spacer()
+            Button("关闭") { viewModel.dismissError() }
+                .buttonStyle(DSSecondaryButtonStyle())
+        }
+        .padding(14)
+        .background(Color(red: 42 / 255, green: 12 / 255, blue: 20 / 255), in: RoundedRectangle(cornerRadius: DSTheme.cardRadius, style: .continuous))
     }
 
     private func telemetry(_ label: String, _ value: String, _ accent: Color) -> some View {
-        VStack(spacing: 2) {
-            Text(value).font(.system(size: 14, weight: .semibold)).foregroundStyle(accent)
-            Text(label).font(.system(size: 10)).foregroundStyle(DSTheme.textMuted)
+        VStack(spacing: 4) {
+            Text(value)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(accent)
+                .monospacedDigit()
+            Text(label)
+                .font(.caption2)
+                .foregroundStyle(DSTheme.textMuted)
         }
         .frame(maxWidth: .infinity)
+        .padding(.vertical, 7)
+        .background(DSTheme.obsidianElevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func statusPill(monitor: LiveMonitorState, gain: Float) -> some View {
         let text: String
         let color: Color
         if !monitor.isMonitoring {
-            text = "待机 · 远场增益 +\(Int(gain.rounded()))dB"
+            text = "待机 · 增益 +\(Int(gain.rounded())) dB"
             color = DSTheme.textMuted
         } else if monitor.segmenterState == .recording {
-            text = String(format: "捕获梦话切片中 · %.1fs", Float(monitor.currentClipDurationMs) / 1000)
+            text = String(format: "正在记录切片 · %.1f 秒", Float(monitor.currentClipDurationMs) / 1000)
             color = DSTheme.warmAmber
         } else if monitor.segmenterState == .candidate {
-            text = "检测到人声信号…"
+            text = "检测到人声"
             color = DSTheme.skyCyan
         } else {
-            text = "远场静默监听中 (+\(Int(gain.rounded()))dB)"
+            text = "正在静默监听"
             color = DSTheme.auroraTeal
         }
-        return HStack(spacing: 7) {
-            Circle().fill(color).frame(width: 7, height: 7)
-            Text(text).font(.system(size: 12, weight: .medium)).foregroundStyle(DSTheme.textPrimary)
-        }
-        .padding(.horizontal, 13)
-        .padding(.vertical, 6)
-        .background(DSTheme.obsidianGlass)
-        .overlay(Capsule().stroke(color.opacity(0.35), lineWidth: 1))
-        .clipShape(Capsule())
+        return Label(text, systemImage: monitor.isMonitoring ? "waveform.circle.fill" : "pause.circle")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(color)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(color.opacity(0.12), in: Capsule())
     }
 
     private func elapsedText(_ monitor: LiveMonitorState, now: Date) -> String {
@@ -309,12 +355,37 @@ struct MonitorScreen: View {
         let sec = max(0, Int(now.timeIntervalSince1970 - Double(monitor.startedAtEpochMs) / 1000))
         return String(format: "%02d:%02d:%02d", sec / 3600, (sec % 3600) / 60, sec % 60)
     }
+}
 
-    private func heroBorder(_ monitor: LiveMonitorState) -> Color {
-        if !monitor.isMonitoring { return DSTheme.obsidianBorder }
-        if monitor.segmenterState == .recording { return DSTheme.warmAmber.opacity(0.7) }
-        if monitor.segmenterState == .candidate { return DSTheme.skyCyan.opacity(0.6) }
-        return DSTheme.moonlightIndigo.opacity(0.38)
+private enum DistancePreset: String, CaseIterable, Identifiable {
+    case pillow
+    case nightstand
+    case ultra
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .pillow: return "枕边"
+        case .nightstand: return "床头"
+        case .ultra: return "超远"
+        }
+    }
+
+    var startThreshold: Float {
+        switch self {
+        case .pillow: return 0.48
+        case .nightstand: return 0.35
+        case .ultra: return 0.22
+        }
+    }
+
+    var micGainDb: Float {
+        switch self {
+        case .pillow: return 6
+        case .nightstand: return 14
+        case .ultra: return 20
+        }
     }
 }
 
@@ -375,8 +446,6 @@ private struct LiveVadWaveformView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(Color(red: 4 / 255, green: 7 / 255, blue: 16 / 255))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(DSTheme.obsidianBorder.opacity(0.7), lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .background(Color(red: 4 / 255, green: 7 / 255, blue: 16 / 255), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }

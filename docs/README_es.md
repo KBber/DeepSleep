@@ -30,6 +30,16 @@
 
 ---
 
+## 📱 Demo de iOS
+
+[Vídeo de demostración de iOS](assets/ios-demo.mp4): en el simulador se reprodujo habla simulada junto a la cama. La app cortó los clips, abrió el informe acústico y reprodujo la grabación.
+
+<p align="center">
+  <img src="assets/ios-demo-poster.jpg" alt="Demo de DeepSleep para iOS" width="240" />
+</p>
+
+---
+
 ## 🛡️ ¿Por qué DeepSleep?
 
 Tu dormitorio es tu espacio más privado. La mayoría de las apps de seguimiento del sueño exigen cuentas en la nube, cuotas mensuales y suben el audio nocturno a servidores externos. **DeepSleep ni siquiera solicita el permiso `INTERNET`** — toda la inferencia neuronal, los clips WAV y las transcripciones permanecen exclusivamente en tu teléfono.

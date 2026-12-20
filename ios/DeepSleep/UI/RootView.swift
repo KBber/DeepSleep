@@ -22,6 +22,8 @@ struct RootView: View {
                         .tag(1)
                 }
                 .tint(DSTheme.moonlightIndigo)
+                .toolbarBackground(.ultraThinMaterial, for: .tabBar)
+                .toolbarColorScheme(.dark, for: .tabBar)
             }
         }
         .background(DSTheme.pureBlack.ignoresSafeArea())
@@ -35,10 +37,6 @@ struct RootView: View {
             Button("好", role: .cancel) { viewModel.toastMessage = nil }
         } message: {
             Text(viewModel.toastMessage ?? "")
-        }
-        .onAppear {
-            UITabBar.appearance().backgroundColor = UIColor(DSTheme.obsidianCard)
-            UITabBar.appearance().barTintColor = UIColor(DSTheme.obsidianCard)
         }
     }
 }

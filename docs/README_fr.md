@@ -30,6 +30,16 @@
 
 ---
 
+## 📱 Démo iOS
+
+[Vidéo de démonstration iOS](assets/ios-demo.mp4) : sur le simulateur, une parole de chevet simulée a été envoyée au micro. L'app a découpé les extraits, ouvert le rapport acoustique et relu l'enregistrement.
+
+<p align="center">
+  <img src="assets/ios-demo-poster.jpg" alt="Démo iOS DeepSleep" width="240" />
+</p>
+
+---
+
 ## 🛡️ Pourquoi DeepSleep ?
 
 Votre chambre est votre espace le plus intime. La plupart des applications de suivi du sommeil exigent un compte cloud, un abonnement mensuel et transfèrent vos enregistrements nocturnes vers des serveurs distants. **DeepSleep ne demande même pas la permission `INTERNET`** — chaque inférence IA, extrait WAV et transcription reste strictement sur votre téléphone (conforme RGPD par conception).
