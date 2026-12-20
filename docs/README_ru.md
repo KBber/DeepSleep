@@ -38,6 +38,15 @@
   <img src="assets/ios-demo-poster.jpg" alt="Демо DeepSleep для iOS" width="240" />
 </p>
 
+## 📱 Демонстрация Android
+
+На эмуляторе Android в микрофон подали имитацию ночной речи. Рекомендуемый пресет «у тумбочки» остаётся на **+14 dB**. Две фразы сноговорения нарезаются на телефоне, расшифровываются офлайн и воспроизводятся из акустического отчёта.
+
+<p align="center">
+  <img src="assets/android-demo.gif" alt="Android-приложение DeepSleep: мониторинг у кровати, офлайн-расшифровка и воспроизведение" width="320" />
+</p>
+
+<p align="center"><a href="assets/android-demo.mp4">Смотреть демо MP4</a></p>
 ---
 
 ## 🛡️ Почему DeepSleep?

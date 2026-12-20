@@ -58,6 +58,18 @@ The demo shows the monitor screen with the start and stop controls pinned above 
 
 ---
 
+## 📱 Android Demo
+
+Recorded on the Android emulator. Simulated bedside speech was played into the microphone. The recommended nightstand preset stays at **+14 dB**. Two sleep-talk phrases are sliced on the phone, transcribed offline, and played back from the acoustic report.
+
+<p align="center">
+  <img src="docs/assets/android-demo.gif" alt="DeepSleep Android app: bedside monitoring, offline transcripts, and clip playback" width="320" />
+</p>
+
+<p align="center"><a href="docs/assets/android-demo.mp4">Watch the MP4 demo</a></p>
+
+---
+
 ## 🛡️ Why DeepSleep?
 
 Your bedroom is your most private space. Most sleep-tracking apps require cloud accounts, charge recurring monthly fees, and stream overnight bedroom audio to remote servers. **DeepSleep never even requests `INTERNET` permission** — every neural inference, audio clip, and transcript stays strictly on your phone.

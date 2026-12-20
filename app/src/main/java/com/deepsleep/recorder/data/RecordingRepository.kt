@@ -26,8 +26,8 @@ import java.util.zip.ZipOutputStream
 import kotlin.math.max
 
 data class UserSettings(
-    val startThreshold: Float = 0.40f,
-    val micGainDb: Float = 12f,
+    val startThreshold: Float = 0.35f,
+    val micGainDb: Float = 14f,
     val autoTranscribe: Boolean = true,
     val captureLoudSnoreEvents: Boolean = false
 ) {
@@ -106,8 +106,8 @@ class RecordingRepository private constructor(private val appContext: Context) {
 
     private fun loadSettings(): UserSettings {
         return UserSettings(
-            startThreshold = prefs.getFloat("start_threshold", 0.40f).coerceIn(0.15f, 0.75f),
-            micGainDb = prefs.getFloat("mic_gain_db", 12f).coerceIn(0f, 24f),
+            startThreshold = prefs.getFloat("start_threshold", 0.35f).coerceIn(0.15f, 0.75f),
+            micGainDb = prefs.getFloat("mic_gain_db", 14f).coerceIn(0f, 24f),
             autoTranscribe = prefs.getBoolean("auto_transcribe", true),
             captureLoudSnoreEvents = prefs.getBoolean("capture_snore", false)
         )

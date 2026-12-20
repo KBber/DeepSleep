@@ -38,6 +38,15 @@
   <img src="assets/ios-demo-poster.jpg" alt="Démo iOS DeepSleep" width="240" />
 </p>
 
+## 📱 Démo Android
+
+Sur l'émulateur Android, une parole de chevet simulée a été envoyée au micro. Le préréglage recommandé de table de nuit reste à **+14 dB**. Deux phrases de somniloquie sont découpées sur le téléphone, transcrites hors ligne, puis relues depuis le rapport acoustique.
+
+<p align="center">
+  <img src="assets/android-demo.gif" alt="Application Android DeepSleep : surveillance au chevet, transcription hors ligne et lecture" width="320" />
+</p>
+
+<p align="center"><a href="assets/android-demo.mp4">Voir la démo MP4</a></p>
 ---
 
 ## 🛡️ Pourquoi DeepSleep ?

@@ -58,6 +58,18 @@
 
 ---
 
+## 📱 Android 演示
+
+这段演示在 Android 模拟器上录制。测试时向麦克风播放了模拟床头人声。推荐的床头远场保持 **+14 dB**。两句梦话在手机上完成切片和离线转写，并在声学报告里回放。
+
+<p align="center">
+  <img src="assets/android-demo.gif" alt="DeepSleep Android 应用：床头监测、离线转写与切片回放" width="320" />
+</p>
+
+<p align="center"><a href="assets/android-demo.mp4">观看 MP4 演示</a></p>
+
+---
+
 ## 🛡️ 为什么选择 DeepSleep？
 
 卧室是最私密的空间。市面上大多数睡眠监测 App 不仅需要注册账号、收取高额月费，还会把整晚卧室录音上传到云端服务器。**DeepSleep 甚至不申请 `INTERNET` 联网权限** —— 从神经网络推理、音频切片到梦话转文字，一切都在你的手机本地闭环完成。
