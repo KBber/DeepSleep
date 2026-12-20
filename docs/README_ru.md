@@ -7,7 +7,7 @@
 
 # 🌙 DeepSleep
 
-**100% офлайн-приложение для записи разговоров во сне и акустического анализа сна на Android**
+**100% офлайн-приложение для записи разговоров во сне и акустического анализа сна на Android и iOS**
 
 *Работает на базе локальной нейросети **Silero VAD v5 (ONNX Runtime)**, цифрового предусилителя **+24 дБ с мягким лимитером** и **офлайн-распознавания речи** — без облака, без подписок, чистый чёрный OLED-интерфейс.*
 
@@ -86,6 +86,10 @@ git clone https://github.com/KBber/DeepSleep.git
 cd DeepSleep
 ./gradlew testDebugUnitTest
 ./gradlew assembleRelease
+
+# iOS 17+ / Xcode 16+
+xcodebuild -project ios/DeepSleep.xcodeproj -scheme DeepSleep \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 > Поддержка русскоязычной офлайн-модели Vosk (`vosk-model-small-ru-0.22`) планируется в виде загружаемого языкового пакета прямо внутри приложения. Будем рады **⭐ Star** и вашему вкладу!

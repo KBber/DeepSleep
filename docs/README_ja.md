@@ -7,7 +7,7 @@
 
 # 🌙 DeepSleep
 
-**100% オフライン・プライバシー最優先の Android ベッドサイド寝言録音＆睡眠音響コンパニオン**
+**100% オフライン・プライバシー最優先の Android / iOS ベッドサイド寝言録音＆睡眠音響コンパニオン**
 
 *端末内 **Silero VAD v5 (ONNX Runtime)**、**+24 dB ソフトリミッター付き遠距離マイクプリアンプ**、**ローカル音声文字起こし**を搭載 — クラウド送信ゼロ、サブスク不要、完全黒 OLED 夜間 UI。*
 
@@ -70,6 +70,10 @@ git clone https://github.com/KBber/DeepSleep.git
 cd DeepSleep
 ./gradlew testDebugUnitTest
 ./gradlew assembleRelease
+
+# iOS 17+ / Xcode 16+
+xcodebuild -project ios/DeepSleep.xcodeproj -scheme DeepSleep \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 > アプリ内からダウンロード可能な日本語オフライン音声モデル（`vosk-model-small-ja-0.22`）もロードマップに含まれています。気に入っていただけたらぜひ **⭐ Star** で応援してください！

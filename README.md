@@ -7,14 +7,15 @@
 
 # 🌙 DeepSleep
 
-**100% Offline, Privacy-First Bedside Sleep-Talk Recorder & Acoustic Health Companion for Android**
+**100% Offline, Privacy-First Bedside Sleep-Talk Recorder & Acoustic Health Companion for Android and iOS**
 
-*Powered by on-device **Silero VAD v5 (ONNX Runtime)**, a **+24 dB soft-limiting far-field preamp**, and **local offline speech-to-text** — zero cloud uploads, zero subscriptions, pure OLED black.*
+*Powered by on-device **Silero VAD v5**, a **+24 dB soft-limiting far-field preamp**, and **local offline speech-to-text** — zero cloud uploads, zero subscriptions, pure OLED black.*
 
 <br />
 
 [![Latest Release](https://img.shields.io/github/v/release/KBber/DeepSleep?style=for-the-badge&color=5658E8&label=Download%20APK)](https://github.com/KBber/DeepSleep/releases/latest)
 [![Android](https://img.shields.io/badge/Android-8.0%20--%2015-2DD4BF?style=for-the-badge&logo=android&logoColor=white)](https://github.com/KBber/DeepSleep/releases/latest)
+[![iOS](https://img.shields.io/badge/iOS-17%2B-111827?style=for-the-badge&logo=apple&logoColor=white)](ios/README.md)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25%20Offline-34D399?style=for-the-badge&logo=shield&logoColor=white)](#why-deepsleep)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0%20%7C%20Compose-8B93FF?style=for-the-badge&logo=kotlin&logoColor=white)](app/build.gradle.kts)
 [![CI](https://img.shields.io/github/actions/workflow/status/KBber/DeepSleep/build-apk.yml?style=for-the-badge&label=CI%20Build)](https://github.com/KBber/DeepSleep/actions)
@@ -39,6 +40,7 @@ Your bedroom is your most private space. Most sleep-tracking apps require cloud 
 | :--- | :---: | :---: |
 | **100% Offline (No Internet Permission)** | ✅ Guaranteed at OS level | ❌ Requires cloud sync & login |
 | **On-Device Neural VAD (Silero VAD v5)** | ✅ Filters silence & ambient hum | ⚠️ Often simple volume threshold |
+| **Android + iOS clients** | ✅ Same overnight pipeline on both platforms | ❌ Often a single-store companion app |
 | **2.5s Zero-Allocation Ring Pre-Buffer** | ✅ Never cuts off the first word | ❌ Frequently clips start of speech |
 | **Far-Field Digital Preamp (+24 dB Soft Limiter)** | ✅ Clear pickup from 50–100 cm away | ⚠️ Weak pickup unless near pillow |
 | **Local Offline Speech-to-Text** | ✅ Built-in Vosk engine (no API keys) | ❌ Paid cloud transcription |
@@ -55,7 +57,7 @@ Your bedroom is your most private space. Most sleep-tracking apps require cloud 
 ### 🎙️ Far-Field Preamp & Silero VAD v5
 - **Far-field `AudioSource.MIC`** avoids aggressive near-field phone beamforming.
 - **Soft-clipping digital preamp** (`0` to `+24 dB`, up to **16× gain**) with smooth `tanh` limiting boosts quiet bedside whispers without harsh distortion.
-- **Silero VAD v5 (ONNX Runtime)** runs locally on 32 ms frames (`512` samples @ 16 kHz) with a 64-sample context window and periodic silence drift reset.
+- **Silero VAD v5** runs locally on 32 ms frames (`512` samples @ 16 kHz) with a 64-sample context window and periodic silence drift reset. Android uses ONNX Runtime; iOS uses a Core ML conversion of the same v5 weights.
 
 </td>
 <td width="50%" valign="top">
@@ -82,6 +84,7 @@ Your bedroom is your most private space. Most sleep-tracking apps require cloud 
 - **Nocturnal Minimalism** `#000000` OLED design protects dark adaptation at bedtime.
 - **Burn-in-Safe Bedside Clock** at 2% luminance with continuous Lissajous pixel shifting (double-tap or long-press to exit).
 - Full **Android 14 / 15 `FOREGROUND_SERVICE_MICROPHONE`** + `PARTIAL_WAKE_LOCK` + one-tap battery optimization exemption.
+- **iOS overnight capture** via the `audio` background mode, with on-device Speech transcription (`requiresOnDeviceRecognition`).
 
 </td>
 </tr>
@@ -95,11 +98,11 @@ Your bedroom is your most private space. Most sleep-tracking apps require cloud 
 flowchart LR
     A["🎙️ Far-Field MIC<br/>16kHz · Mono · PCM16"] --> B["⚡ Soft-Clipping Preamp<br/>0 to +24 dB (tanh limiter)"]
     B --> C["🔄 2.5s Ring Buffer<br/>40,000 samples"]
-    B --> D["🧠 Silero VAD v5<br/>ONNX · 32ms frame + 64 ctx"]
+    B --> D["🧠 Silero VAD v5<br/>ONNX / Core ML · 32ms frame + 64 ctx"]
     D --> E{"🔀 Hysteresis State Machine<br/>IDLE → CANDIDATE → RECORDING"}
     C -. "Pre-roll flush on trigger" .-> E
     E --> F["💾 RIFF WAV + Waveform Bars<br/>+ 5-min Timeline Bucket"]
-    F --> G["🗣️ Offline Vosk ASR Queue<br/>Auto-releases RAM when idle"]
+    F --> G["🗣️ Offline ASR Queue<br/>Vosk on Android · on-device Speech on iOS"]
     G --> H["📊 Sleep Acoustic Report<br/>Score · Timeline · ZIP Export"]
 ```
 
@@ -138,7 +141,7 @@ Each flow shows a fake confirmation and a receipt stored only on that device. Di
 
 ## 🛠️ Build from Source
 
-### Prerequisites
+### Android
 - **JDK 17 / 21** & **Android SDK 35** (`minSdk = 26`, `targetSdk = 35`)
 - Optional offline ASR model (`vosk-model-small-cn-0.22.zip` or any [Vosk small model](https://alphacephei.com/vosk/models) in your preferred language — English, Russian, German, French, Spanish, Japanese, etc.) placed at `app/src/main/assets/models/vosk-model-small-cn.zip`.
 
@@ -153,6 +156,17 @@ cd DeepSleep
 ./gradlew assembleRelease
 ```
 
+### iOS
+- **Xcode 16+** and **iOS 17+**
+- Open `ios/DeepSleep.xcodeproj`, or see [`ios/README.md`](ios/README.md)
+
+```bash
+xcodebuild -project ios/DeepSleep.xcodeproj -scheme DeepSleep \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test
+```
+
+On iPhone, grant microphone access, plug in the charger, and leave DeepSleep running in the background. Force-quitting the app from the switcher stops overnight capture.
+
 ---
 
 ## 🗺️ Roadmap & Contributions
@@ -160,6 +174,7 @@ cd DeepSleep
 - [x] End-to-end 16 kHz capture, Silero VAD v5 ONNX engine, 2.5s pre-buffer, and WAV slicing
 - [x] Far-field soft-limiting digital preamp (`+24 dB`) & Nocturnal Minimalism OLED UI
 - [x] Built-in offline Vosk ASR transcription & nightly sleep acoustic report with ZIP export
+- [x] Native iOS adaptation with Core ML Silero VAD v5, on-device Speech transcription, and the same OLED overnight UI
 - [ ] In-app downloadable multi-language offline ASR packs (EN / RU / DE / FR / ES / JA)
 - [ ] Wear OS / smartwatch sleep-stage correlation companion
 - [ ] Optional gentle acoustic snoring analytics & trend charts across weeks

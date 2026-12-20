@@ -7,7 +7,7 @@
 
 # 🌙 DeepSleep
 
-**Grabador de somniloquia y monitor acústico del sueño 100 % sin conexión para Android**
+**Grabador de somniloquia y monitor acústico del sueño 100 % sin conexión para Android e iOS**
 
 *Impulsado localmente por **Silero VAD v5 (ONNX Runtime)**, un **preamplificador digital de campo lejano de +24 dB con limitador suave** y **transcripción local sin conexión** — sin nube, sin suscripciones, negro puro OLED.*
 
@@ -70,6 +70,10 @@ git clone https://github.com/KBber/DeepSleep.git
 cd DeepSleep
 ./gradlew testDebugUnitTest
 ./gradlew assembleRelease
+
+# iOS 17+ / Xcode 16+
+xcodebuild -project ios/DeepSleep.xcodeproj -scheme DeepSleep \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 > Los paquetes de modelos sin conexión descargables dentro de la app (incluido español `vosk-model-small-es`) forman parte de la hoja de ruta. Si **DeepSleep** te resulta útil, apóyanos con una **⭐ Star**!
