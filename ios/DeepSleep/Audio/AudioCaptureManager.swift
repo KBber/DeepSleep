@@ -39,7 +39,13 @@ final class AudioCaptureManager {
 
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetoothHFP])
+            // allowBluetooth and allowBluetoothHFP share raw value 0x4.
+            // Xcode 16 / iOS 18.5 SDK only exposes allowBluetooth; newer SDKs rename it.
+            try session.setCategory(
+                .playAndRecord,
+                mode: .measurement,
+                options: [.defaultToSpeaker, AVAudioSession.CategoryOptions(rawValue: 0x4)]
+            )
             try session.setPreferredSampleRate(sampleRate)
             try session.setPreferredIOBufferDuration(0.032)
             try session.setActive(true, options: [])

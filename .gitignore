@@ -27,6 +27,7 @@ promo-video/public/ambient.wav
 
 # iOS / Xcode
 ios/build/
+ios/build-xcode26/
 ios/DerivedData/
 **/xcuserdata/
 *.xcuserstate

@@ -4,7 +4,7 @@ Offline-first SwiftUI port of the Android bedside sleep-talk recorder. Audio sta
 
 ## Requirements
 
-- Xcode 16 or later
+- Xcode 16 or later (CI currently builds with the newest Xcode on the GitHub `macos-15` runner)
 - iOS 17.0+
 - Optional: [XcodeGen](https://github.com/yonaskolb/XcodeGen) if you edit `project.yml`
 
