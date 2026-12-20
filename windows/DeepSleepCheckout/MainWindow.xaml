@@ -68,6 +68,7 @@
                         <TextBox x:Name="ExpiryBox" Header="Expiry" Text="12/30" />
                         <TextBox Grid.Column="2" x:Name="CvcBox" Header="CVC" Text="123" />
                     </Grid>
+                    <TextBlock x:Name="CardErrorText" Foreground="#FFFB7185" TextWrapping="Wrap" Visibility="Collapsed" />
                     <Button Content="Pay $1.99  ·  Demo" Click="PayButton_Click" HorizontalAlignment="Stretch" Height="42" />
                     <Button Content="Cancel" Click="CancelButton_Click" HorizontalAlignment="Stretch" />
                 </StackPanel>

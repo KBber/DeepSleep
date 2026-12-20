@@ -46,9 +46,9 @@ public sealed class CheckoutStore
 
     private readonly string _path;
 
-    public CheckoutStore()
+    public CheckoutStore(string? directory = null)
     {
-        var root = Path.Combine(
+        var root = directory ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "DeepSleepCheckout");
         Directory.CreateDirectory(root);

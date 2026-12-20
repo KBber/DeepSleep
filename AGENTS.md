@@ -11,7 +11,7 @@ Instructions for AI coding agents working on **DeepSleep** (`com.deepsleep.recor
   - `checkout/` — Offline demo express checkout (`CheckoutController`, on-device receipt store). Google Pay-style sheet only; no payment SDK.
   - `ui/` — Pure-black `#000000` OLED Compose screens (`MonitorScreen`, `RecordingsScreen`, `CheckoutScreen`, `OledClockOverlay`, `MainViewModel`, `theme/Theme.kt`).
 - **Tests**: `app/src/test/java/com/deepsleep/recorder/audio/AudioPipelineTest.kt`, `app/src/test/java/com/deepsleep/recorder/checkout/CheckoutControllerTest.kt`
-- **Companion demos**: `ios/DeepSleepCheckout/` (SwiftUI, Apple Pay look) and `windows/DeepSleepCheckout/` (WinUI 3 card sheet). Same demo item, fake confirmation, and on-device receipt.
+- **Companion demos**: `ios/DeepSleepCheckout/` (SwiftUI, Apple Pay look) and `windows/DeepSleepCheckout/` (WinUI 3 card sheet). Same demo item, fake confirmation, and on-device receipt. Windows card fields are validated locally in `DemoCardValidator`; `windows/DeepSleepCheckout.Logic` rehearses that state machine without WinUI.
 - **Bundled models**: `app/src/main/assets/models/silero_vad.onnx` (committed) and `vosk-model-small-cn.zip` (fetched in CI; kept out of git history).
 - **Docs**: `README.md` (English) and `docs/README_*.md` (zh-CN, ru, de, fr, es, ja).
 - **Promo Video**: `promo-video/` (Remotion + TypeScript 1080p nocturnal promotional video project).

@@ -4,84 +4,70 @@ namespace DeepSleepCheckout;
 
 public sealed partial class MainWindow : Window
 {
-    private readonly CheckoutStore _store = new();
-    private CheckoutSnapshot _snapshot;
-    private bool _confirming;
+    private readonly CheckoutSession _session = new(new CheckoutStore());
 
     public MainWindow()
     {
         InitializeComponent();
-        _snapshot = _store.Load();
-        RenderCatalog();
+        Render();
     }
 
-    private void RenderCatalog()
+    private void Render()
     {
-        var owned = _snapshot.Owned && _snapshot.Receipt is not null;
+        var owned = _session.Owned && _session.Receipt is not null;
         BuyButton.Visibility = owned ? Visibility.Collapsed : Visibility.Visible;
         ReceiptButton.Visibility = owned ? Visibility.Visible : Visibility.Collapsed;
         ResetButton.Visibility = owned ? Visibility.Visible : Visibility.Collapsed;
-        StatusText.Text = owned
-            ? "Night Report Unlock is stored on this device."
-            : "Not unlocked yet · checkout never uses the network.";
-        CatalogPane.Visibility = Visibility.Visible;
-        SheetScrim.Visibility = Visibility.Collapsed;
-        ConfirmingPane.Visibility = Visibility.Collapsed;
-        ConfirmedPane.Visibility = Visibility.Collapsed;
-        ReceiptPane.Visibility = Visibility.Collapsed;
+        StatusText.Text = _session.StatusMessage ??
+            (owned
+                ? "Night Report Unlock is stored on this device."
+                : "Not unlocked yet · checkout never uses the network.");
+
+        CatalogPane.Visibility = _session.Phase == CheckoutPhase.Catalog ? Visibility.Visible : Visibility.Collapsed;
+        SheetScrim.Visibility = _session.Phase == CheckoutPhase.Sheet ? Visibility.Visible : Visibility.Collapsed;
+        ConfirmingPane.Visibility = _session.Phase == CheckoutPhase.Confirming ? Visibility.Visible : Visibility.Collapsed;
+        ConfirmedPane.Visibility = _session.Phase == CheckoutPhase.Confirmed ? Visibility.Visible : Visibility.Collapsed;
+        ReceiptPane.Visibility = _session.Phase == CheckoutPhase.Receipt ? Visibility.Visible : Visibility.Collapsed;
+        CardErrorText.Text = _session.SheetError ?? string.Empty;
+        CardErrorText.Visibility = string.IsNullOrEmpty(_session.SheetError) ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void BuyButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_snapshot.Owned)
-        {
-            return;
-        }
-
-        CatalogPane.Visibility = Visibility.Collapsed;
-        SheetScrim.Visibility = Visibility.Visible;
+        _session.OpenSheet();
+        Render();
     }
 
     private void CancelButton_Click(object sender, RoutedEventArgs e)
     {
-        RenderCatalog();
+        _session.CancelSheet();
+        Render();
     }
 
     private async void PayButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_confirming || _snapshot.Owned)
+        if (!_session.TryBeginConfirm(NameBox.Text, NumberBox.Text, ExpiryBox.Text, CvcBox.Text))
         {
+            Render();
             return;
         }
 
-        _confirming = true;
-        SheetScrim.Visibility = Visibility.Collapsed;
-        ConfirmingPane.Visibility = Visibility.Visible;
+        Render();
         await Task.Delay(1200);
-
-        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        var receipt = new CheckoutReceipt
-        {
-            OrderId = $"DEMO-{now:X}",
-            PaymentMethod = "Card sheet (demo)",
-            PurchasedAtEpochMs = now
-        };
-        _snapshot = new CheckoutSnapshot { Owned = true, Receipt = receipt };
-        _store.Save(_snapshot);
-        _confirming = false;
-
-        ConfirmingPane.Visibility = Visibility.Collapsed;
-        ConfirmedPane.Visibility = Visibility.Visible;
+        _session.CompletePurchase();
+        Render();
     }
 
     private void ReceiptButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_snapshot.Receipt is null)
+        _session.ShowReceipt();
+        if (_session.Receipt is null)
         {
+            Render();
             return;
         }
 
-        var receipt = _snapshot.Receipt;
+        var receipt = _session.Receipt;
         var when = DateTimeOffset.FromUnixTimeMilliseconds(receipt.PurchasedAtEpochMs).ToLocalTime();
         ReceiptBody.Text =
             $"Merchant: {DemoCatalog.MerchantName}\n" +
@@ -93,21 +79,18 @@ public sealed partial class MainWindow : Window
             $"Method: {receipt.PaymentMethod}\n" +
             $"When: {when:yyyy-MM-dd HH:mm:ss}\n" +
             $"Currency: {receipt.Currency}";
-
-        ConfirmedPane.Visibility = Visibility.Collapsed;
-        CatalogPane.Visibility = Visibility.Collapsed;
-        ReceiptPane.Visibility = Visibility.Visible;
+        Render();
     }
 
     private void DoneButton_Click(object sender, RoutedEventArgs e)
     {
-        RenderCatalog();
+        _session.DismissReceipt();
+        Render();
     }
 
     private void ResetButton_Click(object sender, RoutedEventArgs e)
     {
-        _store.Clear();
-        _snapshot = new CheckoutSnapshot();
-        RenderCatalog();
+        _session.Reset();
+        Render();
     }
 }

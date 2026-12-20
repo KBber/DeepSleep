@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>DeepSleepCheckout</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\DeepSleepCheckout\CheckoutStore.cs" />
+    <Compile Include="..\DeepSleepCheckout\DemoCardValidator.cs" />
+    <Compile Include="..\DeepSleepCheckout\CheckoutSession.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>
