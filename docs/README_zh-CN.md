@@ -7,7 +7,7 @@
 
 # 🌙 DeepSleep
 
-**100% 离线隐私优先的 Android 床头睡眠呓语捕捉与睡眠声学健康助手**
+**100% 离线隐私优先的 Android / iOS 床头睡眠呓语捕捉与睡眠声学健康助手**
 
 *内置端侧 **Silero VAD v5 (ONNX Runtime)**、**+24 dB 软限幅远场数字前级**与 **本地离线语音转文字引擎** —— 零云端上传、零付费订阅、纯黑 OLED 护眼设计。*
 
@@ -15,6 +15,7 @@
 
 [![Latest Release](https://img.shields.io/github/v/release/KBber/DeepSleep?style=for-the-badge&color=5658E8&label=%E4%B8%8B%E8%BD%BD%E6%9C%80%E6%96%B0%20APK)](https://github.com/KBber/DeepSleep/releases/latest)
 [![Android](https://img.shields.io/badge/Android-8.0%20--%2015-2DD4BF?style=for-the-badge&logo=android&logoColor=white)](https://github.com/KBber/DeepSleep/releases/latest)
+[![iOS](https://img.shields.io/badge/iOS-17%2B-111827?style=for-the-badge&logo=apple&logoColor=white)](../ios/README.md)
 [![Privacy](https://img.shields.io/badge/%E9%9A%90%E7%A7%81-100%25%20%E7%A6%BB%E7%BA%BF-34D399?style=for-the-badge&logo=shield&logoColor=white)](#为什么选择-deepsleep)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0%20%7C%20Compose-8B93FF?style=for-the-badge&logo=kotlin&logoColor=white)](../app/build.gradle.kts)
 [![CI](https://img.shields.io/github/actions/workflow/status/KBber/DeepSleep/build-apk.yml?style=for-the-badge&label=CI%20Build)](https://github.com/KBber/DeepSleep/actions)
@@ -135,6 +136,17 @@ cd DeepSleep
 ./gradlew assembleRelease
 ```
 
+### iOS
+
+需要 **Xcode 16+** 与 **iOS 17+**。打开 `ios/DeepSleep.xcodeproj`，或执行：
+
+```bash
+xcodebuild -project ios/DeepSleep.xcodeproj -scheme DeepSleep \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test
+```
+
+iOS 版使用同一套 16 kHz 采集、远场预放大、2.5 秒预缓冲与 Silero VAD v5（Core ML）。梦话转写走设备端语音识别。整夜监测依赖后台音频模式，请保持 DeepSleep 在后台运行。
+
 ---
 
 ## 🗺️ 后续路线图与共建
@@ -142,6 +154,7 @@ cd DeepSleep
 - [x] 16 kHz 采集、Silero VAD v5 推理、2.5s 环形预缓冲与 WAV 自动切片
 - [x] 远场软限幅数字前级 (`+24 dB`) 与纯黑 OLED 极简视觉重构
 - [x] 内置 Vosk 离线语音转写与整晚声学报告 ZIP 打包导出
+- [x] iOS 原生适配：Core ML Silero VAD v5、设备端语音转写与同一套 OLED 整夜界面
 - [ ] App 内按需下载多语种离线语音包（中 / 英 / 俄 / 德 / 法 / 西 / 日）
 - [ ] 智能手表 / Wear OS 睡眠分期联动
 - [ ] 多周睡眠安静度与鼾声趋势统计图表

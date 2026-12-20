@@ -7,7 +7,7 @@
 
 # 🌙 DeepSleep
 
-**Enregistreur de somniloquie & compagnon d'acoustique du sommeil 100 % hors ligne pour Android**
+**Enregistreur de somniloquie & compagnon d'acoustique du sommeil 100 % hors ligne pour Android et iOS**
 
 *Propulsé en local par **Silero VAD v5 (ONNX Runtime)**, un **préampli numérique champ lointain +24 dB à limiteur doux** et une **transcription vocale hors ligne** — zéro cloud, zéro abonnement, noir pur OLED.*
 
@@ -70,6 +70,10 @@ git clone https://github.com/KBber/DeepSleep.git
 cd DeepSleep
 ./gradlew testDebugUnitTest
 ./gradlew assembleRelease
+
+# iOS 17+ / Xcode 16+
+xcodebuild -project ios/DeepSleep.xcodeproj -scheme DeepSleep \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 > Les packs de modèles vocaux hors ligne téléchargeables dans l'application (incluant le français `vosk-model-small-fr`) sont prévus dans la feuille de route. N'hésitez pas à soutenir le projet avec une **⭐ Star** !

@@ -24,3 +24,12 @@ captures/
 promo-video/node_modules/
 promo-video/out/
 promo-video/public/ambient.wav
+
+# iOS / Xcode
+ios/build/
+ios/DerivedData/
+**/xcuserdata/
+*.xcuserstate
+*.ipa
+*.dSYM
+*.dSYM.zip
