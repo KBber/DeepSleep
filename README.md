@@ -46,7 +46,7 @@ This walkthrough was recorded on the iOS Simulator. Simulated bedside speech was
   <a href="docs/assets/ios-demo.mp4"><strong>Watch the iOS demo video</strong></a>
 </p>
 
-The demo shows the restyled monitor screen, far-field preset, live VAD slicing, the nightly report, clip playback, and the OLED clock. On-device transcription runs when the device has an offline speech model installed.
+The demo shows the monitor screen with the start and stop controls pinned above the tab bar, the far-field preset, live VAD slicing, the nightly report, clip playback, and the OLED clock. On-device transcription runs when the device has an offline speech model installed.
 
 <div align="center">
 

@@ -11,12 +11,11 @@ struct MonitorScreen: View {
         NavigationStack {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 ScrollView {
-                    VStack(spacing: 16) {
+                    VStack(spacing: 12) {
                         if let error = monitor.lastError {
                             errorBanner(error)
                         }
                         liveCard(monitor: monitor, settings: settings, now: context.date)
-                        primaryAction(isMonitoring: monitor.isMonitoring)
                         if viewModel.pendingAsrCount > 0 {
                             asrBanner
                         }
@@ -24,11 +23,19 @@ struct MonitorScreen: View {
                         settingsGroup(settings: settings)
                     }
                     .padding(.horizontal, 20)
-                    .padding(.bottom, 28)
+                    .padding(.top, 4)
+                    .padding(.bottom, 12)
                 }
+                .scrollIndicators(.hidden)
             }
             .background(DSTheme.pureBlack.ignoresSafeArea())
-            .contentMargins(.bottom, 88, for: .scrollContent)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                primaryAction(isMonitoring: monitor.isMonitoring)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+                    .padding(.bottom, 8)
+                    .background(DSTheme.pureBlack.opacity(0.96))
+            }
             .navigationTitle("床头监测")
             .navigationBarTitleDisplayMode(.large)
             .toolbarBackground(DSTheme.pureBlack, for: .navigationBar)
@@ -55,11 +62,11 @@ struct MonitorScreen: View {
     }
 
     private func liveCard(monitor: LiveMonitorState, settings: UserSettings, now: Date) -> some View {
-            VStack(spacing: 12) {
+            VStack(spacing: 6) {
             statusPill(monitor: monitor, gain: settings.micGainDb)
 
             Text(elapsedText(monitor, now: now))
-                .font(.system(size: 42, weight: .light, design: .rounded))
+                .font(.system(size: 36, weight: .light, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(monitor.isMonitoring ? DSTheme.textPrimary : DSTheme.textMuted)
 
@@ -75,7 +82,7 @@ struct MonitorScreen: View {
                 segmenterState: monitor.segmenterState,
                 isMonitoring: monitor.isMonitoring
             )
-            .frame(height: 88)
+            .frame(height: 56)
 
             HStack(spacing: 10) {
                 telemetry("人声", monitor.isMonitoring ? "\(Int((monitor.currentVadProb * 100).rounded()))%" : "—", monitor.currentVadProb >= settings.startThreshold ? DSTheme.warmAmber : DSTheme.moonlightIndigo)
@@ -84,8 +91,8 @@ struct MonitorScreen: View {
                 telemetry("梦话", "\(monitor.dreamTalkClipsCount)", DSTheme.skyCyan)
             }
         }
-        .padding(16)
-        .background(DSTheme.obsidianCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(12)
+        .background(DSTheme.obsidianCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     @ViewBuilder
@@ -93,14 +100,22 @@ struct MonitorScreen: View {
         if isMonitoring {
             Button(action: viewModel.stopMonitoring) {
                 Label("结束监测并生成睡眠报告", systemImage: "stop.fill")
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(DSPrimaryButtonStyle(fill: Color(red: 0.72, green: 0.18, blue: 0.28)))
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+            .tint(Color(red: 0.72, green: 0.18, blue: 0.28))
             .accessibilityLabel("结束监测并生成睡眠报告")
         } else {
             Button(action: viewModel.startMonitoring) {
                 Label("开始整晚睡眠监测", systemImage: "waveform")
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(DSPrimaryButtonStyle())
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+            .tint(DSTheme.deepIndigo)
             .accessibilityLabel("开始整晚睡眠监测")
         }
     }
@@ -137,7 +152,8 @@ struct MonitorScreen: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(DSTheme.textMuted)
             }
-            .padding(14)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
             .background(DSTheme.obsidianCard, in: RoundedRectangle(cornerRadius: DSTheme.cardRadius, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -306,7 +322,7 @@ struct MonitorScreen: View {
                 .foregroundStyle(DSTheme.textMuted)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
+        .padding(.vertical, 7)
         .background(DSTheme.obsidianElevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 

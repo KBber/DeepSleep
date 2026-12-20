@@ -26,7 +26,7 @@ Overnight monitoring uses the `audio` background mode. Keep DeepSleep running in
 
 ## Demo
 
-The Simulator walkthrough in [`docs/assets/ios-demo.mp4`](../docs/assets/ios-demo.mp4) plays simulated bedside speech into the microphone, then shows clip slicing, the acoustic report, and playback.
+The Simulator walkthrough in [`docs/assets/ios-demo.mp4`](../docs/assets/ios-demo.mp4) plays simulated bedside speech into the microphone, then shows clip slicing, the acoustic report, and playback. Start and stop stay pinned above the tab bar so the gain controls remain reachable.
 
 <p align="center">
   <img src="../docs/assets/ios-demo-poster.jpg" alt="DeepSleep iOS demo poster" width="240" />

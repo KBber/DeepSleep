@@ -26,22 +26,6 @@ enum DSTheme {
     static let controlRadius: CGFloat = 12
 }
 
-struct DSPrimaryButtonStyle: ButtonStyle {
-    var fill: Color = DSTheme.deepIndigo
-    var foreground: Color = .white
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 50)
-            .foregroundStyle(foreground)
-            .background(fill.opacity(configuration.isPressed ? 0.78 : 1), in: Capsule())
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
-    }
-}
-
 struct DSSecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

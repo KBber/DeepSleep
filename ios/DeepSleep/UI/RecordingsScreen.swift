@@ -50,10 +50,16 @@ struct RecordingsScreen: View {
                     }
                     .listStyle(.insetGrouped)
                     .scrollContentBackground(.hidden)
-                    .contentMargins(.bottom, 88, for: .scrollContent)
+                    .contentMargins(.bottom, 28, for: .scrollContent)
                 }
             }
             .background(DSTheme.pureBlack.ignoresSafeArea())
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Color.clear
+                    .frame(height: 18)
+                    .background(DSTheme.pureBlack)
+                    .accessibilityHidden(true)
+            }
             .navigationTitle("声学报告")
             .navigationBarTitleDisplayMode(.large)
             .toolbarBackground(DSTheme.pureBlack, for: .navigationBar)
@@ -141,15 +147,21 @@ private struct NightSessionReportCard: View {
             HStack(spacing: 10) {
                 if untranscribedCount > 0 {
                     Button("转写 \(untranscribedCount) 段", action: onTranscribeAll)
-                        .buttonStyle(DSSecondaryButtonStyle())
+                        .buttonStyle(.bordered)
+                        .buttonBorderShape(.capsule)
+                        .controlSize(.small)
+                        .tint(DSTheme.moonlightIndigo)
                 }
                 Button(isExportingZip ? "正在导出…" : "导出报告", action: onExport)
-                    .buttonStyle(DSSecondaryButtonStyle())
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.small)
+                    .tint(DSTheme.moonlightIndigo)
                     .disabled(isExportingZip)
                 Spacer()
                 Button(role: .destructive, action: onDeleteSession) {
                     Image(systemName: "trash")
-                        .frame(width: 36, height: 36)
+                        .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel("删除整晚记录")
@@ -372,7 +384,10 @@ private struct ClipItemCard: View {
                 Spacer()
                 if clip.transcriptState != .running {
                     Button(clip.transcriptState == .done || clip.transcriptState == .empty ? "重转" : "转写", action: onTranscribe)
-                        .buttonStyle(DSSecondaryButtonStyle())
+                        .buttonStyle(.bordered)
+                        .buttonBorderShape(.capsule)
+                        .controlSize(.small)
+                        .tint(DSTheme.moonlightIndigo)
                 }
             }
 
@@ -405,6 +420,11 @@ private struct ClipItemCard: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(isSelected ? DSTheme.moonlightIndigo.opacity(0.7) : Color.clear, lineWidth: 1)
         )
+        .contextMenu {
+            Button(clip.starred ? "取消收藏" : "收藏", systemImage: clip.starred ? "star.slash" : "star", action: onStar)
+            Button("分享", systemImage: "square.and.arrow.up", action: onShare)
+            Button("删除", systemImage: "trash", role: .destructive, action: onDelete)
+        }
     }
 
     private var timeText: String {

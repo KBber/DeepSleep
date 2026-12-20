@@ -22,8 +22,8 @@ struct RootView: View {
                         .tag(1)
                 }
                 .tint(DSTheme.moonlightIndigo)
-                .toolbarBackground(DSTheme.obsidianCard, for: .tabBar)
-                .toolbarBackground(.visible, for: .tabBar)
+                .toolbarBackground(.ultraThinMaterial, for: .tabBar)
+                .toolbarColorScheme(.dark, for: .tabBar)
             }
         }
         .background(DSTheme.pureBlack.ignoresSafeArea())
