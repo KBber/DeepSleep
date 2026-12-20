@@ -30,21 +30,13 @@
 
 ## 📱 iOS Demo
 
-This walkthrough was recorded on the iOS Simulator. Simulated bedside speech was played into the microphone: DeepSleep started overnight monitoring, sliced three dream-talk clips, opened the acoustic report, and played the first clip back.
+This walkthrough was recorded on the iOS Simulator. Simulated bedside speech was played into the microphone: DeepSleep started overnight monitoring, sliced three dream-talk clips, opened the acoustic report, and played the first clip back. The preview below plays on its own. The MP4 link is the full recording with sound.
 
 <p align="center">
-  <a href="docs/assets/ios-demo.mp4">
-    <img src="docs/assets/ios-demo-poster.jpg" alt="DeepSleep iOS demo: simulated speech captured during overnight monitoring" width="280" />
-  </a>
+  <img src="docs/assets/ios-demo.gif" alt="DeepSleep iOS demo: simulated speech captured during overnight monitoring" width="280" />
 </p>
 
-<p align="center">
-  <video src="docs/assets/ios-demo.mp4" controls poster="docs/assets/ios-demo-poster.jpg" width="280"></video>
-</p>
-
-<p align="center">
-  <a href="docs/assets/ios-demo.mp4"><strong>Watch the iOS demo video</strong></a>
-</p>
+<p align="center"><a href="docs/assets/ios-demo.mp4">Watch the MP4 demo</a></p>
 
 The demo shows the monitor screen with the start and stop controls pinned above the tab bar, the far-field preset, live VAD slicing, the nightly report, clip playback, and the OLED clock. On-device transcription runs when the device has an offline speech model installed.
 

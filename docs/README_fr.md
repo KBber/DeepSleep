@@ -32,10 +32,10 @@
 
 ## 📱 Démo iOS
 
-[Vidéo de démonstration iOS](assets/ios-demo.mp4) : sur le simulateur, une parole de chevet simulée a été envoyée au micro. L'app a découpé les extraits, ouvert le rapport acoustique et relu l'enregistrement.
+Sur le simulateur, une parole de chevet simulée a été envoyée au micro. L'app a découpé les extraits, ouvert le rapport acoustique et relu l'enregistrement. L'aperçu ci-dessous démarre tout seul. La [démo MP4](assets/ios-demo.mp4) est l'enregistrement complet avec le son.
 
 <p align="center">
-  <img src="assets/ios-demo-poster.jpg" alt="Démo iOS DeepSleep" width="240" />
+  <img src="assets/ios-demo.gif" alt="Démo iOS DeepSleep" width="280" />
 </p>
 
 ## 📱 Démo Android

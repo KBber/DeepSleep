@@ -32,10 +32,10 @@
 
 ## 📱 Demo de iOS
 
-[Vídeo de demostración de iOS](assets/ios-demo.mp4): en el simulador se reprodujo habla simulada junto a la cama. La app cortó los clips, abrió el informe acústico y reprodujo la grabación.
+En el simulador se reprodujo habla simulada junto a la cama. La app cortó los clips, abrió el informe acústico y reprodujo la grabación. La vista previa de abajo empieza sola. La [demo MP4](assets/ios-demo.mp4) es la grabación completa con sonido.
 
 <p align="center">
-  <img src="assets/ios-demo-poster.jpg" alt="Demo de DeepSleep para iOS" width="240" />
+  <img src="assets/ios-demo.gif" alt="Demo de DeepSleep para iOS" width="280" />
 </p>
 
 ## 📱 Demo de Android
