@@ -38,6 +38,15 @@
   <img src="assets/ios-demo-poster.jpg" alt="DeepSleep iOS デモ" width="240" />
 </p>
 
+## 📱 Android デモ
+
+Android エミュレータで枕元の模擬音声をマイクに流しました。推奨のベッドサイド設定は **+14 dB** のままです。2つの寝言が端末内で切り出され、オフラインで文字起こしされ、音響レポートから再生されます。
+
+<p align="center">
+  <img src="assets/android-demo.gif" alt="DeepSleep Android アプリ：ベッドサイド監視、オフライン文字起こし、クリップ再生" width="320" />
+</p>
+
+<p align="center"><a href="assets/android-demo.mp4">MP4 デモを見る</a></p>
 ---
 
 ## 🛡️ なぜ DeepSleep なのか？

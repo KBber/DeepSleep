@@ -523,7 +523,7 @@ fun MonitorScreen(
                     AcousticPresetTile(
                         title = "床头远场",
                         subtitle = "+14dB · 推荐",
-                        selected = abs(settings.micGainDb - 14f) <= 2.5f && abs(settings.startThreshold - 0.35f) <= 0.06f,
+                        selected = abs(settings.micGainDb - 14f) <= 0.5f && abs(settings.startThreshold - 0.35f) <= 0.02f,
                         onClick = { onApplyPreset(0.35f, 14f) },
                         modifier = Modifier.weight(1f)
                     )

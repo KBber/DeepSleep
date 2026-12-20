@@ -38,6 +38,15 @@
   <img src="assets/ios-demo-poster.jpg" alt="Demo de DeepSleep para iOS" width="240" />
 </p>
 
+## 📱 Demo de Android
+
+En el emulador de Android se reprodujo habla simulada junto a la cama. El ajuste recomendado de mesilla se mantiene en **+14 dB**. Dos frases de somniloquia se recortan en el teléfono, se transcriben sin conexión y se reproducen desde el informe acústico.
+
+<p align="center">
+  <img src="assets/android-demo.gif" alt="Aplicación Android DeepSleep: monitorización junto a la cama, transcripción sin conexión y reproducción" width="320" />
+</p>
+
+<p align="center"><a href="assets/android-demo.mp4">Ver la demo MP4</a></p>
 ---
 
 ## 🛡️ ¿Por qué DeepSleep?

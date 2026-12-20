@@ -38,6 +38,15 @@
   <img src="assets/ios-demo-poster.jpg" alt="DeepSleep iOS-Demo" width="240" />
 </p>
 
+## 📱 Android-Demo
+
+Im Android-Emulator wurde simulierte Nachtsprache ins Mikrofon gespielt. Die empfohlene Nachttisch-Voreinstellung bleibt bei **+14 dB**. Zwei Schlafsprech-Sätze werden auf dem Telefon geschnitten, offline transkribiert und im Akustikbericht abgespielt.
+
+<p align="center">
+  <img src="assets/android-demo.gif" alt="DeepSleep Android-App: Messung am Bett, Offline-Transkript und Wiedergabe" width="320" />
+</p>
+
+<p align="center"><a href="assets/android-demo.mp4">MP4-Demo ansehen</a></p>
 ---
 
 ## 🛡️ Warum DeepSleep?
