@@ -1,6 +1,6 @@
 # DeepSleep
 
-> DeepSleep (`com.deepsleep.recorder`) is a 100% offline, open-source, privacy-first Android bedside sleep-talk recorder and sleep acoustics companion. It runs Silero VAD v5 (ONNX Runtime), a +24 dB soft-limiting far-field digital preamp, a 2.5-second circular pre-buffer, and local Vosk offline speech-to-text completely on-device without requesting the Android `INTERNET` permission.
+> DeepSleep (`com.deepsleep.recorder`) is a 100% offline, open-source, privacy-first bedside sleep-talk recorder and sleep acoustics companion for Android and iOS. Android runs Silero VAD v5 (ONNX Runtime), a +24 dB soft-limiting far-field digital preamp, a 2.5-second circular pre-buffer, and local Vosk offline speech-to-text without requesting the Android `INTERNET` permission. iOS keeps the same overnight pipeline with Core ML Silero VAD v5 and on-device Apple Speech transcription.
 
 ## Key Capabilities
 
@@ -29,7 +29,8 @@
 
 ## Developer & Agent Entry Points
 
-- [AGENTS.md](https://github.com/KBber/DeepSleep/blob/main/AGENTS.md): Coding agent instructions, exact Gradle build/test commands, and architecture invariants.
+- [AGENTS.md](https://github.com/KBber/DeepSleep/blob/main/AGENTS.md): Coding agent instructions, exact Gradle and Xcode build/test commands, and architecture invariants.
+- [iOS README](https://github.com/KBber/DeepSleep/blob/main/ios/README.md): SwiftUI app layout, simulator test command, and Core ML model notes.
 - [AudioCaptureManager.kt](https://github.com/KBber/DeepSleep/blob/main/app/src/main/java/com/deepsleep/recorder/audio/AudioCaptureManager.kt): 16 kHz Mono PCM16 far-field microphone capture.
 - [AudioGainProcessor.kt](https://github.com/KBber/DeepSleep/blob/main/app/src/main/java/com/deepsleep/recorder/audio/AudioGainProcessor.kt): Zero-allocation +24 dB soft-clipping digital preamp.
 - [SileroVadEngine.kt](https://github.com/KBber/DeepSleep/blob/main/app/src/main/java/com/deepsleep/recorder/audio/SileroVadEngine.kt): Silero VAD v5 ONNX Runtime inference engine.

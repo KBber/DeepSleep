@@ -7,7 +7,7 @@
 
 # 🌙 DeepSleep
 
-**100 % Offline, datenschutzfreundlicher Schlafreden-Rekorder & Schlafakustik-Begleiter für Android**
+**100 % Offline, datenschutzfreundlicher Schlafreden-Rekorder & Schlafakustik-Begleiter für Android und iOS**
 
 *Angetrieben durch lokales **Silero VAD v5 (ONNX Runtime)**, einen **+24 dB Soft-Limiting-Fernfeld-Vorverstärker** und **lokale Offline-Spracherkennung** — ohne Cloud, ohne Abo, reines OLED-Schwarz.*
 
@@ -86,6 +86,10 @@ git clone https://github.com/KBber/DeepSleep.git
 cd DeepSleep
 ./gradlew testDebugUnitTest
 ./gradlew assembleRelease
+
+# iOS 17+ / Xcode 16+
+xcodebuild -project ios/DeepSleep.xcodeproj -scheme DeepSleep \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
 > Herunterladbare Offline-Sprachpakete (inkl. Deutsch `vosk-model-small-de`) direkt in der App stehen auf der Roadmap. Wenn Ihnen **DeepSleep** gefällt, freuen wir uns über einen **⭐ Star**!
