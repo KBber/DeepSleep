@@ -8,8 +8,10 @@ Instructions for AI coding agents working on **DeepSleep** (`com.deepsleep.recor
   - `audio/` — Real-time 16 kHz Mono PCM16 capture (`AudioCaptureManager`), soft-clipping far-field preamp (`AudioGainProcessor`), 2.5s circular pre-buffer (`RingAudioBuffer`), Silero VAD v5 ONNX wrapper (`SileroVadEngine`), dual-threshold hysteresis slicer (`SpeechSegmenter`), WAV writer + envelope extractor (`WavFileWriter`), and Vosk offline ASR (`OfflineAsrEngine`, `OfflineAsrCoordinator`).
   - `service/` — Android 14/15 `FOREGROUND_SERVICE_MICROPHONE` + `PARTIAL_WAKE_LOCK` orchestrator (`SleepMonitorService`).
   - `data/` — Atomic `session.json` repository, quietness scoring, and ZIP report export (`SessionModels.kt`, `RecordingRepository.kt`).
-  - `ui/` — Pure-black `#000000` OLED Compose screens (`MonitorScreen`, `RecordingsScreen`, `OledClockOverlay`, `MainViewModel`, `theme/Theme.kt`).
-- **Tests**: `app/src/test/java/com/deepsleep/recorder/audio/AudioPipelineTest.kt`
+  - `checkout/` — Offline demo express checkout (`CheckoutController`, on-device receipt store). Google Pay-style sheet only; no payment SDK.
+  - `ui/` — Pure-black `#000000` OLED Compose screens (`MonitorScreen`, `RecordingsScreen`, `CheckoutScreen`, `OledClockOverlay`, `MainViewModel`, `theme/Theme.kt`).
+- **Tests**: `app/src/test/java/com/deepsleep/recorder/audio/AudioPipelineTest.kt`, `app/src/test/java/com/deepsleep/recorder/checkout/CheckoutControllerTest.kt`
+- **Companion demos**: `ios/DeepSleepCheckout/` (SwiftUI, Apple Pay look) and `windows/DeepSleepCheckout/` (WinUI 3 card sheet). Same demo item, fake confirmation, and on-device receipt.
 - **Bundled models**: `app/src/main/assets/models/silero_vad.onnx` (committed) and `vosk-model-small-cn.zip` (fetched in CI; kept out of git history).
 - **Docs**: `README.md` (English) and `docs/README_*.md` (zh-CN, ru, de, fr, es, ja).
 - **Promo Video**: `promo-video/` (Remotion + TypeScript 1080p nocturnal promotional video project).
@@ -24,6 +26,7 @@ Requires **JDK 17 or 21** and **Android SDK 35** (`minSdk = 26`, `targetSdk = 35
 
 # Run a single unit test class
 ./gradlew testDebugUnitTest --tests "com.deepsleep.recorder.audio.AudioPipelineTest"
+./gradlew testDebugUnitTest --tests "com.deepsleep.recorder.checkout.CheckoutControllerTest"
 
 # Assemble debug APK
 ./gradlew assembleDebug

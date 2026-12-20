@@ -10,6 +10,7 @@
 - **Offline Speech-to-Text**: Built-in Vosk local ASR queue that transcribes captured clips on-device and automatically releases native RAM when idle.
 - **Sleep Acoustic Reports**: Nightly 0–100 quietness score ring gauge, 5-minute acoustic energy timeline, tap-to-seek waveform player, single WAV share, and full-night ZIP export.
 - **Pure-Black OLED Bedside UX**: `#000000` Nocturnal Minimalism Compose UI, 2%-brightness burn-in-safe Lissajous bedside clock, and Android 14/15 microphone foreground keep-alive.
+- **Offline Express Checkout Demo**: Clearly labeled Night Report Unlock demo with a Google Pay-style Android sheet, plus SwiftUI (Apple Pay look) and WinUI (card sheet) companions. Fake confirmation and on-device receipt only; no payment SDK, no `INTERNET` permission, no real charges.
 
 ## Releases & Downloads
 

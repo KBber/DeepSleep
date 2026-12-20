@@ -10,6 +10,10 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.deepsleep.recorder.audio.OfflineAsrCoordinator
+import com.deepsleep.recorder.checkout.CheckoutController
+import com.deepsleep.recorder.checkout.CheckoutPhase
+import com.deepsleep.recorder.checkout.CheckoutUiState
+import com.deepsleep.recorder.checkout.PrefsCheckoutStore
 import com.deepsleep.recorder.data.RecordingRepository
 import com.deepsleep.recorder.data.SleepClip
 import com.deepsleep.recorder.data.SleepSession
@@ -68,8 +72,57 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _isExportingZip = MutableStateFlow(false)
     val isExportingZip: StateFlow<Boolean> = _isExportingZip.asStateFlow()
 
+    private val checkoutController = CheckoutController(PrefsCheckoutStore(application))
+    private val _checkoutState = MutableStateFlow(checkoutController.state)
+    val checkoutState: StateFlow<CheckoutUiState> = _checkoutState.asStateFlow()
+    private var checkoutConfirmJob: Job? = null
+
     private var mediaPlayer: MediaPlayer? = null
     private var progressJob: Job? = null
+
+    private fun publishCheckout() {
+        _checkoutState.value = checkoutController.state
+    }
+
+    fun openCheckoutSheet() {
+        checkoutController.openSheet()
+        publishCheckout()
+    }
+
+    fun dismissCheckoutSheet() {
+        checkoutController.dismissSheet()
+        publishCheckout()
+    }
+
+    fun confirmDemoGooglePay() {
+        checkoutController.beginConfirm()
+        publishCheckout()
+        if (checkoutController.state.phase != CheckoutPhase.CONFIRMING) {
+            return
+        }
+        checkoutConfirmJob?.cancel()
+        checkoutConfirmJob = viewModelScope.launch {
+            delay(1_200L)
+            checkoutController.completePurchase("Google Pay (demo)")
+            publishCheckout()
+        }
+    }
+
+    fun showCheckoutReceipt() {
+        checkoutController.showReceipt()
+        publishCheckout()
+    }
+
+    fun dismissCheckoutReceipt() {
+        checkoutController.dismissReceipt()
+        publishCheckout()
+    }
+
+    fun resetCheckoutDemo() {
+        checkoutConfirmJob?.cancel()
+        checkoutController.resetDemo()
+        publishCheckout()
+    }
 
     fun refreshBatteryOptimizationState() {
         _isBatteryExempt.value = checkBatteryOptimizationExempt()
@@ -349,6 +402,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
+        checkoutConfirmJob?.cancel()
         stopPlayback()
         super.onCleared()
     }

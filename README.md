@@ -122,6 +122,20 @@ adb pull /sdcard/Android/data/com.deepsleep.recorder/files/Music/DeepSleep/ ./De
 
 ---
 
+## 🧾 Offline Express Checkout Demo
+
+DeepSleep includes a clearly labeled **demo** checkout for one on-device item: **Night Report Unlock** (`night-report-unlock-demo`). It never charges a card, never requests `INTERNET`, and never talks to a payment processor.
+
+| Platform | App | Sheet |
+| :--- | :--- | :--- |
+| Android | Existing Compose app, **演示结账** tab | Google Pay-style sheet |
+| iOS | `ios/DeepSleepCheckout` SwiftUI | Apple Pay-style sheet |
+| Windows | `windows/DeepSleepCheckout` WinUI 3 | Card sheet |
+
+Each flow shows a fake confirmation and a receipt stored only on that device. Display price is `$1.99`; charged amount is `$0.00`. The existing sleep recorder and acoustic reports stay usable without buying the demo item.
+
+---
+
 ## 🛠️ Build from Source
 
 ### Prerequisites

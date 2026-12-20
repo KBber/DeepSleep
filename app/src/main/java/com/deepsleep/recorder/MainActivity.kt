@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -46,6 +47,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.deepsleep.recorder.ui.CheckoutScreen
 import com.deepsleep.recorder.ui.MainViewModel
 import com.deepsleep.recorder.ui.MonitorScreen
 import com.deepsleep.recorder.ui.OledClockOverlay
@@ -147,6 +149,7 @@ private fun DeepSleepAppContent(
     val isBatteryExempt by viewModel.isBatteryExempt.collectAsState()
     val clipFilter by viewModel.clipFilter.collectAsState()
     val isExportingZip by viewModel.isExportingZip.collectAsState()
+    val checkoutState by viewModel.checkoutState.collectAsState()
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
@@ -258,6 +261,25 @@ private fun DeepSleepAppContent(
                         unselectedTextColor = TextMutedNight
                     )
                 )
+
+                NavigationBarItem(
+                    selected = selectedTab == 2,
+                    onClick = { selectedTab = 2 },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Payments,
+                            contentDescription = "演示结账"
+                        )
+                    },
+                    label = { Text("演示结账") },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MoonlightIndigo,
+                        selectedTextColor = MoonlightIndigo,
+                        indicatorColor = MoonlightIndigo.copy(alpha = 0.16f),
+                        unselectedIconColor = TextMutedNight,
+                        unselectedTextColor = TextMutedNight
+                    )
+                )
             }
         }
     ) { innerPadding ->
@@ -283,7 +305,7 @@ private fun DeepSleepAppContent(
                     onCaptureSnoreChanged = { viewModel.updateCaptureLoudSnore(it) },
                     onDismissError = { viewModel.dismissError() }
                 )
-            } else {
+            } else if (selectedTab == 1) {
                 RecordingsScreen(
                     sessions = sessions,
                     playbackState = playbackState,
@@ -299,6 +321,16 @@ private fun DeepSleepAppContent(
                     onExportSessionZip = { session -> viewModel.exportAndShareSessionZip(context, session) },
                     onDeleteClip = { sId, cId -> viewModel.deleteClip(sId, cId) },
                     onDeleteSession = { sId -> viewModel.deleteSession(sId) }
+                )
+            } else {
+                CheckoutScreen(
+                    checkoutState = checkoutState,
+                    onOpenSheet = { viewModel.openCheckoutSheet() },
+                    onDismissSheet = { viewModel.dismissCheckoutSheet() },
+                    onConfirmPay = { viewModel.confirmDemoGooglePay() },
+                    onShowReceipt = { viewModel.showCheckoutReceipt() },
+                    onDismissReceipt = { viewModel.dismissCheckoutReceipt() },
+                    onResetDemo = { viewModel.resetCheckoutDemo() }
                 )
             }
         }

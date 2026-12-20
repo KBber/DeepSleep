@@ -24,3 +24,11 @@ captures/
 promo-video/node_modules/
 promo-video/out/
 promo-video/public/ambient.wav
+
+# iOS / Windows companion demo build output
+ios/**/xcuserdata/
+ios/**/DerivedData/
+*.xcuserstate
+windows/**/bin/
+windows/**/obj/
+windows/**/.vs/
