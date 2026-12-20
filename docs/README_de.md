@@ -30,6 +30,16 @@
 
 ---
 
+## 📱 iOS-Demo
+
+[iOS-Demovideo](assets/ios-demo.mp4): Im Simulator wurde simulierte Nachtsprache ins Mikrofon gespielt. Die App schnitt Clips, öffnete den Akustikbericht und spielte die Aufnahme ab.
+
+<p align="center">
+  <img src="assets/ios-demo-poster.jpg" alt="DeepSleep iOS-Demo" width="240" />
+</p>
+
+---
+
 ## 🛡️ Warum DeepSleep?
 
 Das Schlafzimmer ist Ihr persönlichster Rückzugsort. Viele Schlaf-Apps verlangen Cloud-Konten, teure Abonnements und laden nächtliche Audioaufnahmen auf fremde Server hoch. **DeepSleep fordert nicht einmal die Berechtigung `INTERNET` an** — jede KI-Analyse, WAV-Aufnahme und Transkription verbleibt strikt auf Ihrem Smartphone (DSGVO-freundlich durch Design).

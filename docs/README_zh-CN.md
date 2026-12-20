@@ -24,6 +24,32 @@
 
 [English](../README.md) · **简体中文** · [Русский](README_ru.md) · [Deutsch](README_de.md) · [Français](README_fr.md) · [Español](README_es.md) · [日本語](README_ja.md)
 
+</div>
+
+---
+
+## 📱 iOS 演示
+
+下面这段视频在 iOS 模拟器上录制。测试时向麦克风播放了模拟床头人声：DeepSleep 开始整夜监测，切出三段梦话，打开声学报告，并回放第一段切片。
+
+<p align="center">
+  <a href="assets/ios-demo.mp4">
+    <img src="assets/ios-demo-poster.jpg" alt="DeepSleep iOS 演示：模拟人声触发整夜监测切片" width="280" />
+  </a>
+</p>
+
+<p align="center">
+  <video src="assets/ios-demo.mp4" controls poster="assets/ios-demo-poster.jpg" width="280"></video>
+</p>
+
+<p align="center">
+  <a href="assets/ios-demo.mp4"><strong>观看 iOS 演示视频</strong></a>
+</p>
+
+演示覆盖新的监测页、床头预设、实时人声切片、夜间报告、片段回放和 OLED 时钟。设备端转写会在本机已安装离线语音模型时完成。
+
+<div align="center">
+
 <br />
 
 [📥 **下载最新安装包 (v1.1.0)**](https://github.com/KBber/DeepSleep/releases/latest) &nbsp;•&nbsp; [✨ 核心亮点](#-核心亮点) &nbsp;•&nbsp; [🧠 技术架构](#-端侧音频流水线) &nbsp;•&nbsp; [🛠️ 本地编译](#%EF%B8%8F-源码编译)

@@ -22,11 +22,8 @@ final class OfflineAsrEngine {
             return .failure(Self.asrError("需要语音识别权限才能离线转写梦话"))
         }
 
-        guard let recognizer = Self.bestRecognizer(), recognizer.isAvailable else {
+        guard let recognizer = Self.bestOnDeviceRecognizer(), recognizer.isAvailable else {
             return .failure(Self.asrError("当前设备没有可用的离线语音识别模型"))
-        }
-        guard recognizer.supportsOnDeviceRecognition else {
-            return .failure(Self.asrError("当前语言尚未下载设备端识别模型，请在系统设置中启用听写语言"))
         }
 
         return await withCheckedContinuation { continuation in
@@ -50,18 +47,26 @@ final class OfflineAsrEngine {
         }
     }
 
-    private static func bestRecognizer() -> SFSpeechRecognizer? {
-        let preferred = [
+    /// Prefer the first locale that can recognize entirely on device.
+    /// A locale may vend a recognizer before its offline model is installed;
+    /// skipping those keeps transcription local instead of failing closed on the first match.
+    static func bestOnDeviceRecognizer(
+        preferred: [Locale] = [
             Locale(identifier: "zh-CN"),
             Locale.current,
             Locale(identifier: "en-US")
         ]
+    ) -> SFSpeechRecognizer? {
+        var seen = Set<String>()
         for locale in preferred {
-            if let recognizer = SFSpeechRecognizer(locale: locale) {
-                return recognizer
-            }
+            let key = locale.identifier
+            guard seen.insert(key).inserted else { continue }
+            guard let recognizer = SFSpeechRecognizer(locale: locale),
+                  recognizer.isAvailable,
+                  recognizer.supportsOnDeviceRecognition else { continue }
+            return recognizer
         }
-        return SFSpeechRecognizer()
+        return nil
     }
 
     private static func asrError(_ message: String) -> NSError {

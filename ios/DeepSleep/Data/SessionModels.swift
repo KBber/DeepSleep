@@ -114,7 +114,7 @@ enum ClipFilter: String, CaseIterable, Identifiable {
     case all = "全部片段"
     case dreamTalkOnly = "疑似梦话"
     case withTranscript = "含转写文字"
-    case starred = "★ 已收藏"
+    case starred = "已收藏"
 
     var id: String { rawValue }
 }

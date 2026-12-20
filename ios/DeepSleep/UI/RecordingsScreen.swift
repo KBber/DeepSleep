@@ -2,75 +2,62 @@ import SwiftUI
 
 struct RecordingsScreen: View {
     @EnvironmentObject private var viewModel: MainViewModel
-    @State private var collapsed: [String: Bool] = [:]
     @State private var sessionPendingDelete: SleepSession?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("睡眠声学报告与梦话回放")
-                .font(.system(size: 21, weight: .bold))
-                .foregroundStyle(DSTheme.textPrimary)
-            Text("按晚汇总安静度指数、夜间声学时间轴与离线语音转写结果")
-                .font(.system(size: 12))
-                .foregroundStyle(DSTheme.textMuted)
+        NavigationStack {
+            Group {
+                if viewModel.sessions.isEmpty {
+                    ContentUnavailableView(
+                        "暂无睡眠记录",
+                        systemImage: "waveform",
+                        description: Text("在床头监测页开始整夜监测后，捕获到的梦话和声学报告会显示在这里。")
+                    )
+                } else {
+                    List {
+                        Section {
+                            Picker("筛选", selection: $viewModel.clipFilter) {
+                                ForEach(ClipFilter.allCases) { filter in
+                                    Text(filter.shortLabel).tag(filter)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                        }
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(ClipFilter.allCases) { filter in
-                        Button(filter.rawValue) { viewModel.clipFilter = filter }
-                            .font(.system(size: 12))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .foregroundStyle(viewModel.clipFilter == filter ? DSTheme.moonlightIndigo : DSTheme.textSecondary)
-                            .background(viewModel.clipFilter == filter ? DSTheme.moonlightIndigo.opacity(0.24) : DSTheme.obsidianCard)
-                            .overlay(Capsule().stroke(viewModel.clipFilter == filter ? DSTheme.moonlightIndigo.opacity(0.65) : DSTheme.obsidianBorder, lineWidth: 1))
-                            .clipShape(Capsule())
-                    }
-                }
-            }
-
-            if viewModel.sessions.isEmpty {
-                Spacer()
-                VStack(spacing: 10) {
-                    Image(systemName: "waveform").font(.system(size: 40)).foregroundStyle(DSTheme.textMuted)
-                    Text("暂无睡眠声音记录").font(.system(size: 16, weight: .semibold)).foregroundStyle(DSTheme.textSecondary)
-                    Text("在「床头监测」页开启整晚睡眠监测后，捕获到的疑似梦话与声学报告将自动归档于此。")
-                        .font(.system(size: 13))
-                        .foregroundStyle(DSTheme.textMuted)
-                        .multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: .infinity)
-                Spacer()
-            } else {
-                ScrollView {
-                    LazyVStack(spacing: 14) {
                         ForEach(viewModel.sessions) { session in
-                            NightSessionReportCard(
-                                session: session,
-                                filteredClips: filtered(session),
-                                isExpanded: !(collapsed[session.sessionId] ?? false),
-                                playback: viewModel.playbackState,
-                                isExportingZip: viewModel.isExportingZip,
-                                onToggleExpand: { collapsed[session.sessionId] = !(collapsed[session.sessionId] ?? false) },
-                                onPlay: { viewModel.togglePlayClip(sessionId: session.sessionId, clip: $0) },
-                                onSeek: viewModel.seekToFraction,
-                                onTranscribe: { viewModel.transcribeClip(sessionId: session.sessionId, clip: $0) },
-                                onTranscribeAll: { viewModel.transcribeAllPending(in: session) },
-                                onStar: { viewModel.toggleStarClip(sessionId: session.sessionId, clipId: $0) },
-                                onShare: { viewModel.shareClip(sessionId: session.sessionId, clip: $0) },
-                                onExport: { viewModel.exportSessionZip(session) },
-                                onDeleteClip: { viewModel.deleteClip(sessionId: session.sessionId, clipId: $0) },
-                                onDeleteSession: { sessionPendingDelete = session }
-                            )
+                            Section {
+                                NightSessionReportCard(
+                                    session: session,
+                                    filteredClips: filtered(session),
+                                    playback: viewModel.playbackState,
+                                    isExportingZip: viewModel.isExportingZip,
+                                    onPlay: { viewModel.togglePlayClip(sessionId: session.sessionId, clip: $0) },
+                                    onSeek: viewModel.seekToFraction,
+                                    onTranscribe: { viewModel.transcribeClip(sessionId: session.sessionId, clip: $0) },
+                                    onTranscribeAll: { viewModel.transcribeAllPending(in: session) },
+                                    onStar: { viewModel.toggleStarClip(sessionId: session.sessionId, clipId: $0) },
+                                    onShare: { viewModel.shareClip(sessionId: session.sessionId, clip: $0) },
+                                    onExport: { viewModel.exportSessionZip(session) },
+                                    onDeleteClip: { viewModel.deleteClip(sessionId: session.sessionId, clipId: $0) },
+                                    onDeleteSession: { sessionPendingDelete = session }
+                                )
+                                .listRowBackground(DSTheme.obsidianCard)
+                                .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                            }
                         }
                     }
-                    .padding(.bottom, 24)
+                    .listStyle(.insetGrouped)
+                    .scrollContentBackground(.hidden)
+                    .contentMargins(.bottom, 88, for: .scrollContent)
                 }
             }
+            .background(DSTheme.pureBlack.ignoresSafeArea())
+            .navigationTitle("声学报告")
+            .navigationBarTitleDisplayMode(.large)
+            .toolbarBackground(DSTheme.pureBlack, for: .navigationBar)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 14)
-        .background(DSTheme.pureBlack.ignoresSafeArea())
         .alert("删除整晚记录？", isPresented: Binding(
             get: { sessionPendingDelete != nil },
             set: { if !$0 { sessionPendingDelete = nil } }
@@ -84,7 +71,7 @@ struct RecordingsScreen: View {
             Button("取消", role: .cancel) { sessionPendingDelete = nil }
         } message: {
             if let sessionPendingDelete {
-                Text("将永久删除 \(sessionPendingDelete.sessionId) 当晚的所有 \(sessionPendingDelete.clips.count) 段 WAV 音频与声学时间轴报告。")
+                Text("将删除 \(sessionPendingDelete.sessionId) 当晚的 \(sessionPendingDelete.clips.count) 段录音和声学报告。")
             }
         }
     }
@@ -99,13 +86,22 @@ struct RecordingsScreen: View {
     }
 }
 
+private extension ClipFilter {
+    var shortLabel: String {
+        switch self {
+        case .all: return "全部"
+        case .dreamTalkOnly: return "梦话"
+        case .withTranscript: return "转写"
+        case .starred: return "收藏"
+        }
+    }
+}
+
 private struct NightSessionReportCard: View {
     let session: SleepSession
     let filteredClips: [SleepClip]
-    let isExpanded: Bool
     let playback: PlaybackUiState
     let isExportingZip: Bool
-    let onToggleExpand: () -> Void
     let onPlay: (SleepClip) -> Void
     let onSeek: (Float) -> Void
     let onTranscribe: (SleepClip) -> Void
@@ -117,79 +113,69 @@ private struct NightSessionReportCard: View {
     let onDeleteSession: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Button(action: onToggleExpand) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(dateTitle).font(.system(size: 16, weight: .bold)).foregroundStyle(DSTheme.textPrimary)
-                        Text("\(rangeText) · 守护 \(formatMinutes(session.totalMonitoredMinutes))")
-                            .font(.system(size: 12))
-                            .foregroundStyle(DSTheme.textMuted)
-                    }
-                    Spacer()
-                    QuietnessScoreRing(score: session.quietnessScore, tag: scoreTag, accent: scoreColor)
-                    Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .foregroundStyle(DSTheme.textSecondary)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(dateTitle)
+                        .font(.headline)
+                        .foregroundStyle(DSTheme.textPrimary)
+                    Text("\(rangeText) · \(formatMinutes(session.totalMonitoredMinutes))")
+                        .font(.caption)
+                        .foregroundStyle(DSTheme.textMuted)
                 }
+                Spacer()
+                QuietnessScoreRing(score: session.quietnessScore, tag: scoreTag, accent: scoreColor)
             }
 
             HStack {
-                mini("捕获片段", "\(session.clips.count) 段")
-                mini("疑似梦话", "\(session.dreamTalkCount) 段")
-                mini("发声总长", "\(session.totalClipDurationSeconds)s")
-                mini("环境底噪", String(format: "%.0f dBFS", session.avgAmbientDbfs))
+                mini("片段", "\(session.clips.count)")
+                mini("梦话", "\(session.dreamTalkCount)")
+                mini("发声", "\(session.totalClipDurationSeconds)s")
+                mini("底噪", String(format: "%.0f dB", session.avgAmbientDbfs))
             }
-            .padding(10)
-            .background(DSTheme.obsidianElevated.opacity(0.65))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
 
             if !session.timeline.isEmpty || !session.clips.isEmpty {
                 NightTimelineView(session: session)
             }
 
-            if isExpanded {
-                HStack {
-                    if untranscribedCount > 0 {
-                        Button("离线转写 (\(untranscribedCount))", action: onTranscribeAll)
-                            .font(.system(size: 12))
-                            .foregroundStyle(DSTheme.skyCyan)
-                    }
-                    Button(isExportingZip ? "正在打包…" : "导出整晚报告", action: onExport)
-                        .font(.system(size: 12))
-                        .foregroundStyle(DSTheme.moonlightIndigo)
-                        .disabled(isExportingZip)
-                    Spacer()
-                    Button(action: onDeleteSession) {
-                        Image(systemName: "trash").foregroundStyle(DSTheme.textMuted)
-                    }
+            HStack(spacing: 10) {
+                if untranscribedCount > 0 {
+                    Button("转写 \(untranscribedCount) 段", action: onTranscribeAll)
+                        .buttonStyle(DSSecondaryButtonStyle())
                 }
+                Button(isExportingZip ? "正在导出…" : "导出报告", action: onExport)
+                    .buttonStyle(DSSecondaryButtonStyle())
+                    .disabled(isExportingZip)
+                Spacer()
+                Button(role: .destructive, action: onDeleteSession) {
+                    Image(systemName: "trash")
+                        .frame(width: 36, height: 36)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("删除整晚记录")
+            }
 
-                if filteredClips.isEmpty {
-                    Text(session.clips.isEmpty ? "本晚非常安静，未触发任何疑似人声或梦话切片。" : "当前筛选条件下没有匹配的录音片段。")
-                        .font(.system(size: 12))
-                        .foregroundStyle(DSTheme.textMuted)
-                } else {
-                    ForEach(filteredClips) { clip in
-                        ClipItemCard(
-                            clip: clip,
-                            isSelected: playback.playingClipId == clip.id,
-                            isPlaying: playback.playingClipId == clip.id && playback.isPlaying,
-                            progress: playback.playingClipId == clip.id ? playback.progress : 0,
-                            onPlay: { onPlay(clip) },
-                            onSeek: onSeek,
-                            onTranscribe: { onTranscribe(clip) },
-                            onStar: { onStar(clip.id) },
-                            onShare: { onShare(clip) },
-                            onDelete: { onDeleteClip(clip.id) }
-                        )
-                    }
+            if filteredClips.isEmpty {
+                Text(session.clips.isEmpty ? "本晚很安静，没有捕获到人声切片。" : "当前筛选下没有匹配的片段。")
+                    .font(.footnote)
+                    .foregroundStyle(DSTheme.textMuted)
+            } else {
+                ForEach(filteredClips) { clip in
+                    ClipItemCard(
+                        clip: clip,
+                        isSelected: playback.playingClipId == clip.id,
+                        isPlaying: playback.playingClipId == clip.id && playback.isPlaying,
+                        progress: playback.playingClipId == clip.id ? playback.progress : 0,
+                        onPlay: { onPlay(clip) },
+                        onSeek: onSeek,
+                        onTranscribe: { onTranscribe(clip) },
+                        onStar: { onStar(clip.id) },
+                        onShare: { onShare(clip) },
+                        onDelete: { onDeleteClip(clip.id) }
+                    )
                 }
             }
         }
-        .padding(16)
-        .background(DSTheme.obsidianCard)
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(DSTheme.obsidianBorder, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
     }
 
     private var dateTitle: String {
@@ -204,7 +190,7 @@ private struct NightSessionReportCard: View {
         f.dateFormat = "HH:mm"
         let start = f.string(from: Date(timeIntervalSince1970: Double(session.startedAtEpochMs) / 1000))
         let end = session.endedAtEpochMs.map { f.string(from: Date(timeIntervalSince1970: Double($0) / 1000)) } ?? "监测进行中"
-        return "\(start) — \(end)"
+        return "\(start) – \(end)"
     }
 
     private var scoreColor: Color {
@@ -214,9 +200,9 @@ private struct NightSessionReportCard: View {
     }
 
     private var scoreTag: String {
-        if session.quietnessScore >= 88 { return "深睡静谧" }
-        if session.quietnessScore >= 72 { return "轻度声响" }
-        return "夜间活跃"
+        if session.quietnessScore >= 88 { return "静谧" }
+        if session.quietnessScore >= 72 { return "轻响" }
+        return "活跃"
     }
 
     private var untranscribedCount: Int {
@@ -225,17 +211,17 @@ private struct NightSessionReportCard: View {
 
     private func mini(_ label: String, _ value: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(.system(size: 13, weight: .semibold)).foregroundStyle(DSTheme.textPrimary)
-            Text(label).font(.system(size: 10)).foregroundStyle(DSTheme.textMuted)
+            Text(value).font(.subheadline.weight(.semibold)).foregroundStyle(DSTheme.textPrimary)
+            Text(label).font(.caption2).foregroundStyle(DSTheme.textMuted)
         }
         .frame(maxWidth: .infinity)
     }
 
     private func formatMinutes(_ totalMin: Int) -> String {
-        if totalMin <= 0 { return "<1分钟" }
+        if totalMin <= 0 { return "不到 1 分钟" }
         let h = totalMin / 60
         let m = totalMin % 60
-        return h > 0 ? "\(h)小时\(m)分" : "\(m)分钟"
+        return h > 0 ? "\(h) 小时 \(m) 分" : "\(m) 分钟"
     }
 }
 
@@ -252,10 +238,10 @@ private struct QuietnessScoreRing: View {
                     .trim(from: 0, to: CGFloat(min(100, max(0, score))) / 100)
                     .stroke(accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                Text("\(score)").font(.system(size: 14, weight: .bold)).foregroundStyle(accent)
+                Text("\(score)").font(.caption.weight(.bold)).foregroundStyle(accent)
             }
-            .frame(width: 46, height: 46)
-            Text(tag).font(.system(size: 11, weight: .medium)).foregroundStyle(accent)
+            .frame(width: 42, height: 42)
+            Text(tag).font(.caption.weight(.medium)).foregroundStyle(accent)
         }
     }
 }
@@ -275,16 +261,14 @@ private struct NightTimelineView: View {
         let span = max(60_000, endMs - startMs)
 
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("夜间声音能量与梦话事件时间轴").font(.system(size: 11)).foregroundStyle(DSTheme.textMuted)
-                Spacer()
-                Text("琥珀立柱 = 呓语事件").font(.system(size: 10)).foregroundStyle(DSTheme.warmAmber.opacity(0.85))
-            }
+            Text("夜间能量时间轴")
+                .font(.caption)
+                .foregroundStyle(DSTheme.textMuted)
             Canvas { context, size in
                 var baseline = Path()
                 baseline.move(to: CGPoint(x: 0, y: size.height - 4))
                 baseline.addLine(to: CGPoint(x: size.width, y: size.height - 4))
-                context.stroke(baseline, with: .color(Color(red: 30 / 255, green: 41 / 255, blue: 59 / 255)), lineWidth: 1)
+                context.stroke(baseline, with: .color(DSTheme.separator), lineWidth: 1)
 
                 if session.timeline.count >= 2 {
                     var path = Path()
@@ -315,7 +299,7 @@ private struct NightTimelineView: View {
                     )
                 }
             }
-            .frame(height: 54)
+            .frame(height: 52)
 
             HStack {
                 Text(timeLabel(startMs))
@@ -324,12 +308,11 @@ private struct NightTimelineView: View {
                 Spacer()
                 Text(timeLabel(endMs))
             }
-            .font(.system(size: 10))
+            .font(.caption2)
             .foregroundStyle(DSTheme.textMuted)
         }
         .padding(12)
-        .background(Color(red: 5 / 255, green: 8 / 255, blue: 17 / 255))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .background(DSTheme.obsidianElevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func timeLabel(_ ms: Int64) -> String {
@@ -352,61 +335,76 @@ private struct ClipItemCard: View {
     let onDelete: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(timeText).font(.system(size: 15, weight: .semibold)).foregroundStyle(DSTheme.textPrimary)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Text(timeText)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(DSTheme.textPrimary)
                 Text(clip.tag.label)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(tagColor)
                     .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .background(tagColor.opacity(0.16))
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
-                Text("\(durText) · VAD \(Int((clip.peakVadProb * 100).rounded()))%")
-                    .font(.system(size: 11))
-                    .foregroundStyle(DSTheme.textMuted)
+                    .padding(.vertical, 3)
+                    .background(tagColor.opacity(0.16), in: Capsule())
                 Spacer()
-                Button(action: onStar) {
-                    Image(systemName: clip.starred ? "star.fill" : "star")
-                        .foregroundStyle(clip.starred ? DSTheme.warmAmber : DSTheme.textMuted)
-                }
-                Button(action: onShare) { Image(systemName: "square.and.arrow.up").foregroundStyle(DSTheme.textSecondary) }
-                Button(action: onDelete) { Image(systemName: "trash").foregroundStyle(DSTheme.textMuted) }
+                Text(durText)
+                    .font(.caption)
+                    .foregroundStyle(DSTheme.textMuted)
             }
 
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button(action: onPlay) {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                        .foregroundStyle(Color(red: 9 / 255, green: 13 / 255, blue: 22 / 255))
-                        .frame(width: 38, height: 38)
-                        .background(isPlaying ? DSTheme.warmAmber : DSTheme.moonlightIndigo)
-                        .clipShape(Circle())
                 }
+                .buttonStyle(DSIconButtonStyle())
+                .accessibilityLabel(isPlaying ? "暂停" : "播放")
+
                 WaveformScrubber(bars: clip.waveformBars, progress: progress, isActive: isSelected) { frac in
                     if isSelected { onSeek(frac) } else { onPlay() }
                 }
-                .frame(height: 34)
+                .frame(height: 36)
             }
 
-            HStack {
+            HStack(alignment: .top) {
                 Text(transcriptDisplay)
-                    .font(.system(size: 12))
+                    .font(.footnote)
                     .foregroundStyle(transcriptColor)
                 Spacer()
                 if clip.transcriptState != .running {
                     Button(clip.transcriptState == .done || clip.transcriptState == .empty ? "重转" : "转写", action: onTranscribe)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(DSTheme.skyCyan)
+                        .buttonStyle(DSSecondaryButtonStyle())
                 }
             }
-            .padding(8)
-            .background(Color(red: 8 / 255, green: 12 / 255, blue: 23 / 255))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+
+            HStack(spacing: 4) {
+                Button(action: onStar) {
+                    Image(systemName: clip.starred ? "star.fill" : "star")
+                }
+                .foregroundStyle(clip.starred ? DSTheme.warmAmber : DSTheme.textMuted)
+                .frame(width: 44, height: 44)
+                .accessibilityLabel(clip.starred ? "取消收藏" : "收藏")
+                Button(action: onShare) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .foregroundStyle(DSTheme.textSecondary)
+                .frame(width: 44, height: 44)
+                .accessibilityLabel("分享片段")
+                Button(role: .destructive, action: onDelete) {
+                    Image(systemName: "trash")
+                }
+                .foregroundStyle(DSTheme.textMuted)
+                .frame(width: 44, height: 44)
+                .accessibilityLabel("删除片段")
+                Spacer()
+            }
+            .buttonStyle(.borderless)
         }
         .padding(12)
-        .background(DSTheme.obsidianElevated.opacity(0.72))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(isSelected ? DSTheme.moonlightIndigo.opacity(0.65) : DSTheme.obsidianBorder, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .background(DSTheme.obsidianElevated, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(isSelected ? DSTheme.moonlightIndigo.opacity(0.7) : Color.clear, lineWidth: 1)
+        )
     }
 
     private var timeText: String {
@@ -415,7 +413,7 @@ private struct ClipItemCard: View {
         return f.string(from: Date(timeIntervalSince1970: Double(clip.capturedAtEpochMs) / 1000))
     }
 
-    private var durText: String { String(format: "%.1fs", Float(clip.durationMs) / 1000) }
+    private var durText: String { String(format: "%.1f 秒", Float(clip.durationMs) / 1000) }
 
     private var tagColor: Color {
         switch clip.tag {
@@ -428,11 +426,11 @@ private struct ClipItemCard: View {
 
     private var transcriptDisplay: String {
         switch clip.transcriptState {
-        case .done: return "「\(clip.transcript)」"
-        case .running: return "离线模型正在识别梦话内容…"
-        case .empty: return "未识别出清晰词句（可能为轻声呢喃或呼吸声）"
-        case .failed: return "离线转写未完成，点击右侧重试"
-        case .pending: return "尚未转写，点击右侧按钮离线识别文字"
+        case .done: return clip.transcript
+        case .running: return "正在识别这段梦话…"
+        case .empty: return "没有识别出清晰词句"
+        case .failed: return "转写未完成，可重试"
+        case .pending: return "尚未转写"
         }
     }
 
