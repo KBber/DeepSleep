@@ -32,10 +32,10 @@
 
 ## 📱 iOS-Demo
 
-[iOS-Demovideo](assets/ios-demo.mp4): Im Simulator wurde simulierte Nachtsprache ins Mikrofon gespielt. Die App schnitt Clips, öffnete den Akustikbericht und spielte die Aufnahme ab.
+Im Simulator wurde simulierte Nachtsprache ins Mikrofon gespielt. Die App schnitt Clips, öffnete den Akustikbericht und spielte die Aufnahme ab. Die Vorschau unten startet von selbst. Die [MP4-Demo](assets/ios-demo.mp4) ist die vollständige Aufnahme mit Ton.
 
 <p align="center">
-  <img src="assets/ios-demo-poster.jpg" alt="DeepSleep iOS-Demo" width="240" />
+  <img src="assets/ios-demo.gif" alt="DeepSleep iOS-Demo" width="280" />
 </p>
 
 ## 📱 Android-Demo

@@ -32,10 +32,10 @@
 
 ## 📱 iOS デモ
 
-[iOS デモ動画](assets/ios-demo.mp4)：シミュレータで枕元の模擬音声をマイクに流し、クリップ分割、音響レポート、再生までを確認しました。
+シミュレータで枕元の模擬音声をマイクに流し、クリップ分割、音響レポート、再生までを確認しました。下のプレビューは自動で再生されます。[MP4 デモ](assets/ios-demo.mp4) は音声付きの本編です。
 
 <p align="center">
-  <img src="assets/ios-demo-poster.jpg" alt="DeepSleep iOS デモ" width="240" />
+  <img src="assets/ios-demo.gif" alt="DeepSleep iOS デモ" width="280" />
 </p>
 
 ## 📱 Android デモ
